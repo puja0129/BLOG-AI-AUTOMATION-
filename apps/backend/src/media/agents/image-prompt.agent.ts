@@ -83,11 +83,11 @@ export class ImagePromptAgent {
     let lighting = '';
     let cameraPerspective = '';
 
-    if (visualType === 'DIAGRAM' || visualType === 'TECHNICAL_ILLUSTRATION') {
+    if (visualType === 'DIAGRAM' || (visualType as string) === 'TECHNICAL_ILLUSTRATION') {
       finalPrompt = `Clean, minimalist technical system diagram illustrating ${input.sectionTitle || input.blogTopic}. Editorial graphic design style in calm muted sage and warm taupe tones, crisp typography, intuitive node connections, clean white background, high contrast, professional publication standard, no clutter.`;
       composition = 'Balanced architectural flowchart with left-to-right process flow';
       lighting = 'Clean flat studio graphics';
-    } else if (visualType === 'CHART' || visualType === 'COMPARISON_GRAPHIC') {
+    } else if (visualType === 'CHART' || (visualType as string) === 'COMPARISON_GRAPHIC') {
       finalPrompt = `Editorial infographic comparison layout presenting ${input.sectionTitle || input.blogTopic}. Clear data visualization with muted natural green and cream accents, precise label callouts, elegant modern typography, clean structured grid.`;
       composition = 'Side-by-side comparison cards with subtle divider lines';
       lighting = 'Clean digital vector illustration';

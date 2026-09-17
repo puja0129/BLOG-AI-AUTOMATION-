@@ -58,7 +58,7 @@ export default function PublishingPage() {
       </div>
 
       {/* Connected Channel Cards */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-6)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
         {mockChannels.map((channel) => (
           <div key={channel.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
@@ -94,9 +94,9 @@ export default function PublishingPage() {
 
       {/* Scheduled Release Section */}
       <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
               Publication Schedule & Release Queue
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '4px 0 0 0' }}>
@@ -118,6 +118,8 @@ export default function PublishingPage() {
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--color-border)',
               background: 'var(--surface-app)',
+              flexWrap: 'wrap',
+              gap: 12,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -145,9 +147,9 @@ export default function PublishingPage() {
 
       {/* Distribution History Table */}
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
               Recent Distribution History
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '4px 0 0 0' }}>

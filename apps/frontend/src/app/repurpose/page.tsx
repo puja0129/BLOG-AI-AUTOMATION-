@@ -180,9 +180,9 @@ Link in bio to read the full guide.
 
       {/* Repurposed Content Card */}
       <div className="card" style={{ maxWidth: 840 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontFamily: 'var(--font-serif)' }}>
               Generated Output for {activePlatform.toUpperCase()}
             </h3>
             <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
@@ -209,7 +209,7 @@ Link in bio to read the full guide.
           lineHeight: 1.7,
           color: 'var(--color-text-primary)',
           whiteSpace: 'pre-wrap',
-          fontFamily: activePlatform === 'video_script' || activePlatform === 'carousel' ? 'monospace' : 'Inter, sans-serif',
+          fontFamily: activePlatform === 'video_script' || activePlatform === 'carousel' ? 'monospace' : 'var(--font-ui), sans-serif',
         }}>
           {mockContent[activePlatform]}
         </div>

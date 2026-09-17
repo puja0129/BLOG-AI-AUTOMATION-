@@ -245,7 +245,7 @@ export default function MediaStudioPage() {
             ))}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 'var(--space-6)' }}>
+          <div className="dashboard-split" style={{ alignItems: 'start' }}>
             {/* Candidate List */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               {filteredCandidates.map((cand) => (
@@ -259,7 +259,7 @@ export default function MediaStudioPage() {
                     transition: 'all 0.2s ease',
                   }}
                 >
-                  <div style={{ display: 'flex', gap: 16 }}>
+                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                     {/* Thumbnail */}
                     <div
                       style={{
@@ -372,7 +372,7 @@ export default function MediaStudioPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                 {/* Large Preview */}
                 <div className="card">
-                  <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+                  <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'var(--font-serif)' }}>
                     Visual Inspector & Provenance
                   </h3>
 
@@ -393,7 +393,7 @@ export default function MediaStudioPage() {
                   <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
                     AI Image Quality Checker (Threshold: 85/100)
                   </h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 8, marginBottom: 12 }}>
                     <div style={{ background: 'var(--surface-app)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', fontSize: 12 }}>
                       <span style={{ color: 'var(--color-text-muted)' }}>Relevance: </span>
                       <strong>{selectedCandidate.relevanceScore}%</strong>
@@ -451,9 +451,9 @@ export default function MediaStudioPage() {
 
       {/* TAB 2: Image Decision Workflow Studio (Req 51, 66) */}
       {activeTab === 'workflow' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-6)' }}>
+        <div className="dashboard-split" style={{ alignItems: 'start' }}>
           <div className="card">
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, marginBottom: 8 }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 8 }}>
               Automated Visual Decision Pipeline
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
@@ -471,7 +471,7 @@ export default function MediaStudioPage() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+              <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
                 <div>
                   <label className="label">Primary Country / GEO Context</label>
                   <input className="input" defaultValue="Gujarat, India" />
@@ -509,7 +509,7 @@ export default function MediaStudioPage() {
 
           {/* Visual Architecture Diagram (Req 66) */}
           <div className="card" style={{ background: 'var(--surface-app)', border: '1px solid var(--color-border)' }}>
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, marginBottom: 12 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 16, marginBottom: 12 }}>
               Smart Image Architecture (Req 66)
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12 }}>
@@ -540,7 +540,7 @@ export default function MediaStudioPage() {
       {activeTab === 'cost' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           <div className="card">
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, marginBottom: 8 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 8 }}>
               Image Cost Control & Budget Monitor
             </h3>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>

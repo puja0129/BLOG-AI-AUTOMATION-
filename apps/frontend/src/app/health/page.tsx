@@ -84,7 +84,7 @@ export default function SystemHealthPage() {
       </div>
 
       {/* Services Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+      <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
         {systems.map((sys) => (
           <div
             key={sys.name}

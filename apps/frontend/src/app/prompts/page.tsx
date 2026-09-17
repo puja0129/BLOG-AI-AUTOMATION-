@@ -133,7 +133,7 @@ export default function PromptManagerPage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.8fr', gap: 'var(--space-6)' }}>
+      <div className="dashboard-split" style={{ alignItems: 'start' }}>
         {/* Left: Prompt Templates List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px 0' }}>
@@ -170,7 +170,7 @@ export default function PromptManagerPage() {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 10 }}>
             <div>
-              <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
                 {selectedPrompt.name}
               </h2>
               <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>

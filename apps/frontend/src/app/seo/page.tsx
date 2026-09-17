@@ -32,7 +32,7 @@ export default function SeoAnalyzerPage() {
 
       {/* Input bar */}
       <form onSubmit={handleRunAudit} className="card" style={{ marginBottom: 'var(--space-6)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: 'var(--space-3)', alignItems: 'end' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 'var(--space-3)', alignItems: 'end' }}>
           <div>
             <label className="label">Target Webpage URL or Published Article</label>
             <input
@@ -58,12 +58,12 @@ export default function SeoAnalyzerPage() {
       </form>
 
       {/* Main Score Overview */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-6)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <ScoreRing value={92} size={70} />
           <div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Overall SEO Health</div>
-            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Playfair Display, serif' }}>Excellent (92/100)</div>
+            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>Excellent (92/100)</div>
             <span className="badge badge-success" style={{ marginTop: 4 }}>Top 5% Tier</span>
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function SeoAnalyzerPage() {
           <ScoreRing value={88} size={70} color="#7A9E7E" />
           <div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>SERP Click Potential</div>
-            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Playfair Display, serif' }}>Strong CTR</div>
+            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>Strong CTR</div>
             <span className="badge badge-sage" style={{ marginTop: 4 }}>Title & Snippet Optimized</span>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function SeoAnalyzerPage() {
           <ScoreRing value={85} size={70} color="#B5B09A" />
           <div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Semantic Depth</div>
-            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Playfair Display, serif' }}>Comprehensive</div>
+            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>Comprehensive</div>
             <span className="badge badge-cream" style={{ marginTop: 4 }}>18/22 LSI Entities</span>
           </div>
         </div>
@@ -90,20 +90,20 @@ export default function SeoAnalyzerPage() {
           <ScoreRing value={95} size={70} color="#A4B59A" />
           <div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Technical & Tags</div>
-            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Playfair Display, serif' }}>100% Passed</div>
+            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>100% Passed</div>
             <span className="badge badge-success" style={{ marginTop: 4 }}>Canonical & OG Valid</span>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 'var(--space-6)' }}>
+      <div className="dashboard-split" style={{ alignItems: 'start' }}>
         {/* Left Column: SERP & Headings */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           {/* SERP Preview Simulator */}
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+                <h3 style={{ margin: 0, fontSize: 16, fontFamily: 'var(--font-serif)' }}>
                   Google SERP Simulation
                 </h3>
                 <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>How your snippet renders in organic search</span>
@@ -161,7 +161,7 @@ export default function SeoAnalyzerPage() {
 
           {/* Headings Hierarchy Tree */}
           <div className="card">
-            <h3 style={{ margin: '0 0 var(--space-2) 0', fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+            <h3 style={{ margin: '0 0 var(--space-2) 0', fontSize: 16, fontFamily: 'var(--font-serif)' }}>
               Headings & Content Hierarchy
             </h3>
             <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
@@ -216,7 +216,7 @@ export default function SeoAnalyzerPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           {/* Keyword Density & Semantic Coverage */}
           <div className="card">
-            <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+            <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'var(--font-serif)' }}>
               Keyword & Entity Coverage
             </h3>
 
@@ -263,7 +263,7 @@ export default function SeoAnalyzerPage() {
 
           {/* Actionable Recommendations */}
           <div className="card">
-            <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'Playfair Display, serif' }}>
+            <h3 style={{ margin: '0 0 var(--space-3) 0', fontSize: 16, fontFamily: 'var(--font-serif)' }}>
               Audit Recommendations
             </h3>
 

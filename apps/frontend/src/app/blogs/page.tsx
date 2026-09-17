@@ -3,28 +3,26 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/layout/DashboardLayout';
+import { StatusBadge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 const mockBlogs = [
-  { id: '1', title: '10 Ways to Improve Your Content Strategy in 2025', topic: 'Content Strategy', status: 'PUBLISHED', seoScore: 92, qualityScore: 88, wordCount: 2840, publishedAt: '2025-01-10', tags: ['SEO', 'Content'] },
-  { id: '2', title: 'The Complete Guide to Technical SEO for Beginners', topic: 'Technical SEO', status: 'REVIEW', seoScore: 85, qualityScore: 82, wordCount: 3200, publishedAt: null, tags: ['SEO', 'Technical'] },
-  { id: '3', title: 'How AI is Transforming Content Marketing', topic: 'AI Marketing', status: 'DRAFT', seoScore: 78, qualityScore: 79, wordCount: 1800, publishedAt: null, tags: ['AI', 'Marketing'] },
-  { id: '4', title: 'Understanding E-E-A-T: What Google Really Wants', topic: 'Google E-E-A-T', status: 'SCHEDULED', seoScore: 90, qualityScore: 91, wordCount: 2500, publishedAt: null, tags: ['SEO', 'Google'] },
-  { id: '5', title: 'Link Building Strategies That Still Work in 2025', topic: 'Link Building', status: 'IN_PROGRESS', seoScore: null, qualityScore: null, wordCount: 0, publishedAt: null, tags: ['SEO', 'Links'] },
-  { id: '6', title: 'The Ultimate Guide to Local SEO for Small Business', topic: 'Local SEO', status: 'PUBLISHED', seoScore: 88, qualityScore: 85, wordCount: 3100, publishedAt: '2025-01-08', tags: ['Local', 'SEO'] },
+  { id: '1', title: '10 Ways to Improve Your Content Strategy in 2025',   topic: 'Content Strategy', status: 'PUBLISHED',   seoScore: 92, qualityScore: 88, wordCount: 2840, publishedAt: '2025-01-10', tags: ['SEO', 'Content'] },
+  { id: '2', title: 'The Complete Guide to Technical SEO for Beginners',   topic: 'Technical SEO',    status: 'REVIEW',      seoScore: 85, qualityScore: 82, wordCount: 3200, publishedAt: null,         tags: ['SEO', 'Technical'] },
+  { id: '3', title: 'How AI is Transforming Content Marketing',            topic: 'AI Marketing',     status: 'DRAFT',       seoScore: 78, qualityScore: 79, wordCount: 1800, publishedAt: null,         tags: ['AI', 'Marketing'] },
+  { id: '4', title: 'Understanding E-E-A-T: What Google Really Wants',     topic: 'Google E-E-A-T',   status: 'SCHEDULED',   seoScore: 90, qualityScore: 91, wordCount: 2500, publishedAt: null,         tags: ['SEO', 'Google'] },
+  { id: '5', title: 'Link Building Strategies That Still Work in 2025',   topic: 'Link Building',    status: 'IN_PROGRESS', seoScore: null, qualityScore: null, wordCount: 0, publishedAt: null,       tags: ['SEO', 'Links'] },
+  { id: '6', title: 'The Ultimate Guide to Local SEO for Small Business',  topic: 'Local SEO',        status: 'PUBLISHED',   seoScore: 88, qualityScore: 85, wordCount: 3100, publishedAt: '2025-01-08', tags: ['Local', 'SEO'] },
 ];
 
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; cls: string }> = {
-    PUBLISHED:   { label: 'Published',   cls: 'badge-success' },
-    DRAFT:       { label: 'Draft',       cls: 'badge-cream' },
-    IN_PROGRESS: { label: 'Generating',  cls: 'badge-info' },
-    REVIEW:      { label: 'In Review',   cls: 'badge-warning' },
-    SCHEDULED:   { label: 'Scheduled',   cls: 'badge-sage' },
-    FAILED:      { label: 'Failed',      cls: 'badge-error' },
-  };
-  const { label, cls } = map[status] || { label: status, cls: 'badge-cream' };
-  return <span className={`badge ${cls}`}>{label}</span>;
-}
+const filterOptions = [
+  { val: 'all',          label: 'All' },
+  { val: 'PUBLISHED',    label: 'Published' },
+  { val: 'DRAFT',        label: 'Drafts' },
+  { val: 'SCHEDULED',    label: 'Scheduled' },
+  { val: 'IN_PROGRESS',  label: 'Generating' },
+  { val: 'REVIEW',       label: 'In Review' },
+];
 
 export default function BlogsPage() {
   const [filter, setFilter] = useState('all');
@@ -36,6 +34,8 @@ export default function BlogsPage() {
     return true;
   });
 
+  const publishedCount = mockBlogs.filter((b) => b.status === 'PUBLISHED').length;
+
   return (
     <DashboardLayout
       title="My Blogs"
@@ -45,13 +45,24 @@ export default function BlogsPage() {
         </Link>
       }
     >
+      {/* Page Header */}
       <div className="page-header">
         <h1 className="page-title">My Blogs</h1>
-        <p className="page-subtitle">{mockBlogs.length} total blogs · {mockBlogs.filter(b => b.status === 'PUBLISHED').length} published</p>
+        <p className="page-subtitle">
+          {mockBlogs.length} total blogs · {publishedCount} published
+        </p>
       </div>
 
-      {/* Filters */}
-      <div style={{ display: 'flex', gap: 'var(--space-3)', marginBottom: 'var(--space-5)', flexWrap: 'wrap' }}>
+      {/* Filter Row */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 'var(--space-3)',
+          marginBottom: 'var(--space-5)',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
         <input
           id="blog-search"
           className="input"
@@ -60,14 +71,8 @@ export default function BlogsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="tabs" style={{ margin: 0 }}>
-          {[
-            ['all', 'All'],
-            ['PUBLISHED', 'Published'],
-            ['DRAFT', 'Drafts'],
-            ['SCHEDULED', 'Scheduled'],
-            ['IN_PROGRESS', 'Generating'],
-          ].map(([val, label]) => (
+        <div className="tabs" style={{ margin: 0, flex: 1 }}>
+          {filterOptions.map(({ val, label }) => (
             <button
               key={val}
               className={`tab ${filter === val ? 'active' : ''}`}
@@ -79,8 +84,8 @@ export default function BlogsPage() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="table-wrapper">
+      {/* ── Desktop Table ─────────────────────────────────── */}
+      <div className="table-wrapper table-desktop-only table-scroll">
         <table className="table">
           <thead>
             <tr>
@@ -101,18 +106,26 @@ export default function BlogsPage() {
                     <Link
                       href={`/editor?id=${blog.id}`}
                       style={{
-                        color: 'var(--color-text-primary)', fontWeight: 500,
-                        fontSize: 'var(--text-sm)', textDecoration: 'none',
-                        display: 'block', overflow: 'hidden',
-                        textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                        color: 'var(--color-text-primary)',
+                        fontWeight: 500,
+                        fontSize: 'var(--text-sm)',
+                        textDecoration: 'none',
+                        display: 'block',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {blog.title}
                     </Link>
-                    <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>{blog.topic}</span>
+                    <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+                      {blog.topic}
+                    </span>
                   </div>
                 </td>
-                <td><StatusBadge status={blog.status} /></td>
+                <td>
+                  <StatusBadge status={blog.status} />
+                </td>
                 <td>
                   {blog.seoScore != null ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -122,14 +135,22 @@ export default function BlogsPage() {
                           style={{ width: `${blog.seoScore}%` }}
                         />
                       </div>
-                      <span style={{ fontWeight: 600, fontSize: 'var(--text-sm)' }}>{blog.seoScore}</span>
+                      <span style={{ fontWeight: 600, fontSize: 'var(--text-sm)' }}>
+                        {blog.seoScore}
+                      </span>
                     </div>
-                  ) : <span className="text-muted text-sm">—</span>}
+                  ) : (
+                    <span className="text-muted text-sm">—</span>
+                  )}
                 </td>
                 <td>
                   {blog.qualityScore != null ? (
-                    <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{blog.qualityScore}</span>
-                  ) : <span className="text-muted text-sm">—</span>}
+                    <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                      {blog.qualityScore}
+                    </span>
+                  ) : (
+                    <span className="text-muted text-sm">—</span>
+                  )}
                 </td>
                 <td className="text-sm text-muted">
                   {blog.wordCount > 0 ? blog.wordCount.toLocaleString() : '—'}
@@ -137,13 +158,17 @@ export default function BlogsPage() {
                 <td>
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                     {blog.tags.map((t) => (
-                      <span key={t} className="badge badge-cream" style={{ fontSize: 9 }}>{t}</span>
+                      <span key={t} className="badge badge-cream" style={{ fontSize: 9 }}>
+                        {t}
+                      </span>
                     ))}
                   </div>
                 </td>
                 <td>
                   <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                    <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">Edit</Link>
+                    <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">
+                      Edit
+                    </Link>
                     <button className="btn btn-ghost btn-sm">Check</button>
                   </div>
                 </td>
@@ -151,12 +176,120 @@ export default function BlogsPage() {
             ))}
           </tbody>
         </table>
+
         {filtered.length === 0 && (
-          <div className="empty-state">
-            <div className="empty-state-icon">◎</div>
-            <div className="empty-state-title">No blogs found</div>
-            <p>Try adjusting your filters or create a new blog.</p>
-          </div>
+          <EmptyState
+            icon="◎"
+            title="No blogs found"
+            description="Try adjusting your filters or create a new blog."
+            actionLabel="✦ New Blog"
+            actionHref="/blogs/new"
+          />
+        )}
+      </div>
+
+      {/* ── Mobile Cards ──────────────────────────────────── */}
+      <div className="blog-list-cards">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon="◎"
+            title="No blogs found"
+            description="Try adjusting your filters or create a new blog."
+            actionLabel="✦ New Blog"
+            actionHref="/blogs/new"
+          />
+        ) : (
+          filtered.map((blog) => (
+            <div key={blog.id} className="blog-card-item">
+              {/* Title */}
+              <div className="blog-card-item-title">
+                <Link
+                  href={`/editor?id=${blog.id}`}
+                  style={{ color: 'var(--color-text-primary)', textDecoration: 'none' }}
+                >
+                  {blog.title}
+                </Link>
+              </div>
+
+              {/* Meta row */}
+              <div className="blog-card-item-meta">
+                <StatusBadge status={blog.status} />
+                <span
+                  style={{
+                    fontSize: 11,
+                    color: 'var(--color-text-muted)',
+                    background: 'var(--surface-panel)',
+                    borderRadius: 'var(--radius-full)',
+                    padding: '2px 8px',
+                  }}
+                >
+                  {blog.topic}
+                </span>
+              </div>
+
+              {/* Scores row */}
+              {(blog.seoScore != null || blog.wordCount > 0) && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 'var(--space-4)',
+                    marginBottom: 'var(--space-3)',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  {blog.seoScore != null && (
+                    <div>
+                      <span style={{ fontSize: 10, color: 'var(--color-text-muted)', display: 'block', marginBottom: 3 }}>
+                        SEO Score
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div className="score-bar-track" style={{ width: 48 }}>
+                          <div
+                            className={`score-bar-fill ${blog.seoScore < 70 ? 'warning' : ''}`}
+                            style={{ width: `${blog.seoScore}%` }}
+                          />
+                        </div>
+                        <span style={{ fontWeight: 600, fontSize: 'var(--text-sm)' }}>{blog.seoScore}</span>
+                      </div>
+                    </div>
+                  )}
+                  {blog.qualityScore != null && (
+                    <div>
+                      <span style={{ fontSize: 10, color: 'var(--color-text-muted)', display: 'block', marginBottom: 3 }}>Quality</span>
+                      <span style={{ fontWeight: 700, fontSize: 'var(--text-sm)', color: 'var(--color-text-primary)' }}>
+                        {blog.qualityScore}
+                      </span>
+                    </div>
+                  )}
+                  {blog.wordCount > 0 && (
+                    <div>
+                      <span style={{ fontSize: 10, color: 'var(--color-text-muted)', display: 'block', marginBottom: 3 }}>Words</span>
+                      <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+                        {blog.wordCount.toLocaleString()}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="blog-card-item-footer">
+                <div style={{ display: 'flex', gap: 4 }}>
+                  {blog.tags.map((t) => (
+                    <span key={t} className="badge badge-cream" style={{ fontSize: 9 }}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                  <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">
+                    Edit
+                  </Link>
+                  <button className="btn btn-ghost btn-sm">Check</button>
+                </div>
+              </div>
+            </div>
+          ))
         )}
       </div>
     </DashboardLayout>

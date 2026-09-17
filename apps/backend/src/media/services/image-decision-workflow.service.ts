@@ -36,6 +36,7 @@ export interface WorkflowResponse {
     author?: string;
     promptUsed?: string;
     aiModel?: string;
+    sourceUrl?: string;
   };
 }
 

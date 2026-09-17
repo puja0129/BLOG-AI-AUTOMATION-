@@ -92,9 +92,9 @@ export default function SettingsPage() {
 
       {/* Brand Voice Tab */}
       {activeTab === 'brand' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--space-6)' }}>
+        <div className="dashboard-split" style={{ alignItems: 'start' }}>
           <div className="card">
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, marginBottom: 'var(--space-2)' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 'var(--space-2)' }}>
               Editorial Brand Identity
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
@@ -111,7 +111,7 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+              <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
                 <div>
                   <label className="label">Tone of Voice</label>
                   <select
@@ -225,7 +225,7 @@ export default function SettingsPage() {
       {activeTab === 'ai' && (
         <div style={{ maxWidth: 840, display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           <div className="card">
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, marginBottom: 'var(--space-2)' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 'var(--space-2)' }}>
               LLM Orchestration & Failover
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
@@ -233,7 +233,7 @@ export default function SettingsPage() {
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+              <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
                 <div>
                   <label className="label">Primary AI Provider</label>
                   <select
@@ -331,7 +331,7 @@ export default function SettingsPage() {
       {activeTab === 'publishing' && (
         <div style={{ maxWidth: 840, display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           <div className="card">
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, marginBottom: 'var(--space-2)' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, marginBottom: 'var(--space-2)' }}>
               Connected Publishing Destinations
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                   <span className="badge badge-success">Connected</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 'var(--space-3)' }}>
+                <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
                   <div>
                     <label className="label">Endpoint URL</label>
                     <input
@@ -385,7 +385,7 @@ export default function SettingsPage() {
                   <span className="badge badge-sage">Configured</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+                <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
                   <div>
                     <label className="label">Ghost Instance URL</label>
                     <input
@@ -439,7 +439,7 @@ export default function SettingsPage() {
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
               <div>
-                <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>Team & Collaborators</h2>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>Team & Collaborators</h2>
                 <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '4px 0 0 0' }}>
                   Manage editorial roles and permissions.
                 </p>

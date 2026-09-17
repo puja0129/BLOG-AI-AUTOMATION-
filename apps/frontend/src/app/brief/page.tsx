@@ -212,7 +212,7 @@ ${b.outline.map(o => `### [${o.level}] ${o.section}\n- **Core Angle:** ${o.coreA
           Automatically extracts search intent, identifies competitor content gaps, maps semantic entities, and generates claim citation requirements.
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr auto', gap: 10, alignItems: 'flex-end' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10, alignItems: 'flex-end' }}>
           <div>
             <label style={{ display: 'block', fontSize: 11, fontWeight: 600, marginBottom: 4 }}>Article Topic / Working Title</label>
             <input
@@ -275,7 +275,7 @@ ${b.outline.map(o => `### [${o.level}] ${o.section}\n- **Core Angle:** ${o.coreA
       </div>
 
       {/* Main Brief View Layout */}
-      <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 'var(--space-6)', alignItems: 'start' }}>
+      <div className="dashboard-split" style={{ alignItems: 'start' }}>
         {/* Briefs List Sidebar */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
@@ -352,7 +352,7 @@ ${b.outline.map(o => `### [${o.level}] ${o.section}\n- **Core Angle:** ${o.coreA
           </div>
 
           {/* Section 2: Entities & Citations */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 24 }}>
+          <div className="grid-2" style={{ gap: 20, marginBottom: 24 }}>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-text-primary)', marginBottom: 8 }}>
                 Core Semantic Entities

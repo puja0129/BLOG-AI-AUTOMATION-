@@ -257,7 +257,7 @@ export default function KnowledgeBasePage() {
       {activeTab === 'docs' && (
         <div>
           {/* Summary Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)', marginBottom: 'var(--space-6)' }}>
+          <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
             <div className="card" style={{ padding: 'var(--space-4)' }}>
               <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', textTransform: 'uppercase' }}>Indexed Documents</div>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 700, marginTop: 4 }}>{docs.length} Files</div>
@@ -389,7 +389,7 @@ export default function KnowledgeBasePage() {
               The AI content generator reads these core attributes to position your brand naturally, without exaggerations, fluff, or boilerplate slogans.
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="grid-2" style={{ gap: 16, marginBottom: 16 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Company Legal / Brand Name</label>
                 <input
@@ -503,7 +503,7 @@ export default function KnowledgeBasePage() {
           </div>
 
           {/* Experience Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 'var(--space-4)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 'var(--space-4)' }}>
             {experiences.map((exp) => (
               <div key={exp.id} className="card" style={{ padding: 'var(--space-5)', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>

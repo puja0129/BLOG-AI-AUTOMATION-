@@ -16,8 +16,9 @@ export class AnthropicProvider implements AIProvider {
   private model: string;
 
   constructor(private configService: ConfigService) {
+    const apiKey = configService.get<string>('ANTHROPIC_API_KEY');
     this.client = new Anthropic({
-      apiKey: configService.get<string>('ANTHROPIC_API_KEY', ''),
+      apiKey: apiKey && apiKey !== 'sk-ant-...' ? apiKey : 'dummy-key-for-dev',
     });
     this.model = configService.get<string>(
       'ANTHROPIC_MODEL',

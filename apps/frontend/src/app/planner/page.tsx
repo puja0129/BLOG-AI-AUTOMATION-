@@ -92,7 +92,7 @@ export default function PlannerPage() {
 
       {/* Generator Prompt Bar */}
       <form onSubmit={handleGeneratePlan} className="card" style={{ marginBottom: 'var(--space-6)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr auto', gap: 'var(--space-3)', alignItems: 'end' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 'var(--space-3)', alignItems: 'end' }}>
           <div>
             <label className="label">Pillar Topic</label>
             <input
@@ -153,7 +153,7 @@ export default function PlannerPage() {
                   <span className="badge badge-sage" style={{ marginBottom: 4, display: 'inline-block' }}>
                     Core Pillar Hub
                   </span>
-                  <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 20, margin: 0 }}>
+                  <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 20, margin: 0 }}>
                     {pillar.name}
                   </h2>
                 </div>
@@ -163,7 +163,7 @@ export default function PlannerPage() {
               </div>
 
               {/* Clusters Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-4)' }}>
+              <div className="grid-3">
                 {pillar.clusters.map((cluster) => (
                   <div
                     key={cluster.name}
@@ -280,7 +280,7 @@ export default function PlannerPage() {
       {activeTab === 'gaps' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <div className="card">
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, marginBottom: 8 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 16, marginBottom: 8 }}>
               Competitor Unanswered Angles & Content Gaps
             </h3>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>

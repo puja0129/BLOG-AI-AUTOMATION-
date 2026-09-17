@@ -787,7 +787,7 @@ function SurgicalRewriterModal({
             <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 6, color: 'var(--color-text-primary)' }}>
               1. Target Section to Improve
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 120px), 1fr))', gap: 8 }}>
               {sections.map((sec) => (
                 <button
                   key={sec.title}
@@ -1046,7 +1046,7 @@ export default function BlogEditorPage() {
         onApply={handleApplyRewrite}
       />
 
-      <div className="editor-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 0, height: 'calc(100vh - 120px)' }}>
+      <div className="editor-layout" style={{ minHeight: 'calc(100vh - 160px)' }}>
         {/* Editor Panel */}
         <div className="editor-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--surface-card)' }}>
           {/* Blog Title & Meta */}

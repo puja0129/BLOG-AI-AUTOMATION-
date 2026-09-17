@@ -220,7 +220,7 @@ export default function SchemaAndCTRStudioPage() {
 
       {/* ── 1. SCHEMA.ORG GENERATOR TAB ───────────────────────────────────────── */}
       {activeTab === 'schema' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: 'var(--space-6)', alignItems: 'start' }}>
+        <div className="dashboard-split" style={{ alignItems: 'start' }}>
           {/* Form Settings */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
@@ -338,7 +338,7 @@ export default function SchemaAndCTRStudioPage() {
 
       {/* ── 2. TITLE CTR & SERP SNIPPET TESTER TAB ────────────────────────────── */}
       {activeTab === 'ctr' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 420px', gap: 'var(--space-6)', alignItems: 'start' }}>
+        <div className="dashboard-split" style={{ alignItems: 'start' }}>
           {/* Title Variations & Scoring */}
           <div>
             <div className="card" style={{ padding: 'var(--space-5)', marginBottom: 'var(--space-5)' }}>

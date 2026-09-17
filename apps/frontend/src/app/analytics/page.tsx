@@ -50,7 +50,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Top Stats */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-8)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-8)' }}>
         <div className="stat-card">
           <div className="stat-value">52.8K</div>
           <div className="stat-label">Total Views</div>

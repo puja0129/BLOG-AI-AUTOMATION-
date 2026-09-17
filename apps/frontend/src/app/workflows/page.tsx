@@ -71,7 +71,7 @@ export default function WorkflowsPage() {
       </div>
 
       {/* Top Banner Stats */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-6)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
         <div className="stat-card">
           <div className="stat-value">10 Stages</div>
           <div className="stat-label">End-to-End Orchestration</div>
@@ -96,9 +96,9 @@ export default function WorkflowsPage() {
 
       {/* Visual Workflow Pipeline Cards */}
       <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
           <div>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
               Sequential Editorial Pipeline
             </h2>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '4px 0 0 0' }}>
@@ -122,6 +122,7 @@ export default function WorkflowsPage() {
                 background: stage.enabled ? 'var(--surface-card)' : 'var(--surface-app)',
                 opacity: stage.enabled ? 1 : 0.6,
                 transition: 'all 0.2s ease',
+                flexWrap: 'wrap',
               }}
             >
               {/* Step number badge */}
@@ -137,14 +138,15 @@ export default function WorkflowsPage() {
                   justifyContent: 'center',
                   fontWeight: 700,
                   fontSize: 12,
+                  flexShrink: 0,
                 }}
               >
                 {index + 1}
               </div>
 
               {/* Title & Desc */}
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ flex: '1 1 240px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-text-primary)' }}>
                     {stage.name}
                   </span>
@@ -161,7 +163,7 @@ export default function WorkflowsPage() {
               </div>
 
               {/* Timeout & Toggle */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0, marginLeft: 'auto' }}>
                 {stage.timeoutSec > 0 && (
                   <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
                     ⏱ {stage.timeoutSec}s limit
@@ -185,9 +187,9 @@ export default function WorkflowsPage() {
       </div>
 
       {/* Pipeline Policy Configuration */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-6)', marginBottom: 'var(--space-6)' }}>
+      <div className="grid-2" style={{ marginBottom: 'var(--space-6)' }}>
         <div className="card">
-          <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, marginBottom: 'var(--space-3)' }}>
+          <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 16, marginBottom: 'var(--space-3)' }}>
             Automated Quality Gates
           </h3>
           <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
@@ -227,7 +229,7 @@ export default function WorkflowsPage() {
 
         {/* Execution Log Summary */}
         <div className="card">
-          <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, marginBottom: 'var(--space-3)' }}>
+          <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 16, marginBottom: 'var(--space-3)' }}>
             Recent Pipeline Runs
           </h3>
           <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 'var(--space-3)' }}>

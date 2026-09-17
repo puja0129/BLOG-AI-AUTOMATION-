@@ -213,15 +213,15 @@ export default function ContentCheckerPage() {
         </div>
       ) : (
         /* ── Results Phase ───────────────────────────────────────────── */
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 'var(--space-6)', alignItems: 'start' }}>
+        <div className="dashboard-split" style={{ alignItems: 'start' }}>
           {/* Left: Results Tabs */}
           <div>
             {/* Overall Score Banner */}
             <div className="card" style={{ marginBottom: 'var(--space-5)', borderRadius: 'var(--radius-xl)' }}>
               <div className="card-body">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
-                  <ScoreRing value={result.overallScore} size={90} strokeWidth={7} label="Overall Score" />
-                  <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-4)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-6)', flexWrap: 'wrap' }}>
+                  <ScoreRing value={result.overallScore} size={80} strokeWidth={7} label="Overall Score" />
+                  <div className="grid-stats" style={{ flex: 1, minWidth: 220 }}>
                     <div style={{ textAlign: 'center' }}>
                       <div style={{ fontFamily: 'var(--font-serif)', fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                         {100 - result.aiProbability}%
@@ -472,7 +472,7 @@ export default function ContentCheckerPage() {
                 <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600 }}>Scores</span>
               </div>
               <div className="card-body" style={{
-                display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)',
+                display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 'var(--space-4)',
                 justifyItems: 'center',
               }}>
                 <ScoreRing value={result.aiProbability} size={72} label="AI Pattern" color="#A0584A" />

@@ -16,8 +16,9 @@ export class OpenAIProvider implements AIProvider {
   private model: string;
 
   constructor(private configService: ConfigService) {
+    const apiKey = configService.get<string>('OPENAI_API_KEY');
     this.client = new OpenAI({
-      apiKey: configService.get<string>('OPENAI_API_KEY'),
+      apiKey: apiKey && apiKey !== 'sk-...' ? apiKey : 'dummy-key-for-dev',
     });
     this.model = configService.get<string>('OPENAI_MODEL', 'gpt-4o');
   }

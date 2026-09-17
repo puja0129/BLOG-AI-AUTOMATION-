@@ -24,7 +24,7 @@ export class AIProviderService {
     private geminiProvider: GeminiProvider,
     private anthropicProvider: AnthropicProvider,
   ) {
-    this.providers = new Map([
+    this.providers = new Map<string, AIProvider>([
       ['openai', openaiProvider],
       ['gemini', geminiProvider],
       ['anthropic', anthropicProvider],

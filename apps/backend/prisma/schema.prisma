@@ -232,6 +232,7 @@ model BlogVersion {
   version   Int
   content   String
   title     String
+  reason    String?
   createdAt DateTime @default(now())
 
   blog      Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
@@ -472,7 +473,7 @@ model ContentQualityResult {
 }
 
 model SeoCheckResult {
-  id               String   @id @default(dbgenerated("uuid_generate_v4)"")) @db.Uuid
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   documentId       String   @unique @db.Uuid
   overallScore     Float
   readabilityScore Float?
@@ -1210,19 +1211,6 @@ model ContentRefreshAlert {
 
   @@index([blogId])
   @@map("content_refresh_alerts")
-}
-
-model BlogVersion {
-  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  blogId     String   @db.Uuid
-  version    Int
-  title      String
-  content    String
-  reason     String?
-  createdAt  DateTime @default(now())
-
-  @@index([blogId])
-  @@map("blog_versions")
 }
 
 // ─────────────────────────────────────────────────────────────

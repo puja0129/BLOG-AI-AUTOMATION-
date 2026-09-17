@@ -75,7 +75,7 @@ export default function KeywordsPage() {
       </div>
 
       {/* Top metrics */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-6)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
         <div className="stat-card">
           <div className="stat-value">86.0K</div>
           <div className="stat-label">Total Monthly Volume</div>
@@ -140,8 +140,8 @@ export default function KeywordsPage() {
         </div>
       </div>
 
-      {/* Keywords Table */}
-      <div className="table-wrapper">
+      {/* Keywords Table — Desktop */}
+      <div className="table-wrapper table-desktop-only table-scroll">
         <table className="table">
           <thead>
             <tr>
@@ -215,6 +215,33 @@ export default function KeywordsPage() {
             })}
           </tbody>
         </table>
+      </div>
+      {/* Keywords Mobile Cards */}
+      <div className="blog-list-cards">
+        {filtered.map((item) => {
+          const kdInfo = getKdColor(item.kd);
+          return (
+            <div key={item.id} className="blog-card-item">
+              <div style={{ fontWeight: 600, fontSize: 'var(--text-sm)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-2)' }}>
+                {item.term}
+              </div>
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
+                <span className={`badge ${getIntentBadge(item.intent)}`}>{item.intent}</span>
+                <span style={{ background: kdInfo.bg, color: kdInfo.text, padding: '2px 8px', borderRadius: 'var(--radius-full)', fontSize: 11, fontWeight: 700 }}>
+                  KD: {item.kd} · {kdInfo.label}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{item.volume.toLocaleString()}</span>/mo · ${item.cpc.toFixed(2)} CPC
+                </div>
+                <Link href={`/blogs/new?topic=${encodeURIComponent(item.term)}`} className="btn btn-secondary btn-sm">
+                  ✦ Create
+                </Link>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </DashboardLayout>
   );

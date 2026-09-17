@@ -84,7 +84,7 @@ export default function WebsitesPage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.8fr', gap: 'var(--space-6)' }}>
+      <div className="dashboard-split" style={{ alignItems: 'start' }}>
         {/* Left: Websites List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px 0' }}>
@@ -129,7 +129,7 @@ export default function WebsitesPage() {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 10 }}>
             <div>
-              <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
                 {selectedSite.name} — Settings
               </h2>
               <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
@@ -140,7 +140,7 @@ export default function WebsitesPage() {
           </div>
 
           <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+            <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
               <div>
                 <label className="label">Brand / Website Name</label>
                 <input className="input" defaultValue={selectedSite.name} />
@@ -151,7 +151,7 @@ export default function WebsitesPage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+            <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
               <div>
                 <label className="label">Primary Language (Req 81)</label>
                 <select className="select" defaultValue={selectedSite.language.split(' ')[0]}>

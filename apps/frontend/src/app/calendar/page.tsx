@@ -68,7 +68,7 @@ export default function ContentCalendarPage() {
       {/* Control Bar */}
       <div className="card" style={{ marginBottom: 'var(--space-6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 18, margin: 0 }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
             January 2025
           </h2>
           <span className="badge badge-sage">Active Publishing Schedule</span>
@@ -99,7 +99,7 @@ export default function ContentCalendarPage() {
 
       {/* WEEKLY SCHEDULE VIEW */}
       {viewMode === 'week' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--space-4)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 'var(--space-4)' }}>
           {['Monday (Jan 20)', 'Tuesday (Jan 21)', 'Wednesday (Jan 22)', 'Thursday (Jan 23)', 'Friday (Jan 24)'].map((dayHeader, dayIdx) => {
             const dayName = dayHeader.split(' ')[0];
             const dayEvents = events.filter((e) => e.dayName === dayName);
@@ -229,11 +229,12 @@ export default function ContentCalendarPage() {
 
       {/* MONTH GRID VIEW */}
       {viewMode === 'month' && (
-        <div className="card">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8, textAlign: 'center', fontWeight: 600, fontSize: 12, marginBottom: 8, color: 'var(--color-text-secondary)' }}>
-            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
+        <div className="card" style={{ overflowX: 'auto' }}>
+          <div style={{ minWidth: 540 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8, textAlign: 'center', fontWeight: 600, fontSize: 12, marginBottom: 8, color: 'var(--color-text-secondary)' }}>
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
             {Array.from({ length: 31 }, (_, i) => i + 1).map((dayNum) => {
               const hasEvent = dayNum === 10 || dayNum === 20 || dayNum === 22 || dayNum === 24 || dayNum === 27;
               return (
@@ -260,6 +261,7 @@ export default function ContentCalendarPage() {
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
       )}
