@@ -1,0 +1,1521 @@
+// ============================================================
+// BlogAI Platform — Full Prisma Schema
+// Database: PostgreSQL 16 + pgvector
+// ============================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector, uuidOssp(map: "uuid-ossp"), pgTrgm(map: "pg_trgm")]
+}
+
+// ─────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  WRITER
+  REVIEWER
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING
+}
+
+enum BlogStatus {
+  DRAFT
+  IN_PROGRESS
+  REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum WorkflowStatus {
+  PENDING
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum JobStatus {
+  WAITING
+  ACTIVE
+  COMPLETED
+  FAILED
+  DELAYED
+  RETRYING
+  DEAD
+}
+
+enum AIProvider {
+  OPENAI
+  GEMINI
+  ANTHROPIC
+}
+
+enum ContentIntent {
+  INFORMATIONAL
+  COMMERCIAL
+  TRANSACTIONAL
+  NAVIGATIONAL
+  LOCAL
+}
+
+enum FactCheckStatus {
+  VERIFIED
+  LIKELY_CORRECT
+  NEEDS_VERIFICATION
+  POTENTIALLY_INCORRECT
+  UNSUPPORTED
+}
+
+enum IssueCategory {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum IssueType {
+  AI_PATTERN
+  SEO
+  GRAMMAR
+  READABILITY
+  FACT_CHECK
+  PLAGIARISM
+  BRAND_VOICE
+  CITATION
+  STRUCTURE
+  KEYWORD
+}
+
+enum PublishingTarget {
+  WORDPRESS
+  GHOST
+  WEBHOOK
+  MANUAL
+}
+
+enum PublishingStatus {
+  PENDING
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  RETRYING
+}
+
+enum AnalyticsEvent {
+  PAGE_VIEW
+  CLICK
+  SCROLL
+  CONVERSION
+  SHARE
+  BOUNCE
+}
+
+// ─────────────────────────────────────────────────────────────
+// USERS & AUTH
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id                String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email             String     @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  role              UserRole   @default(USER)
+  status            UserStatus @default(PENDING)
+  avatarUrl         String?
+  bio               String?
+  timezone          String     @default("UTC")
+  preferredProvider AIProvider @default(OPENAI)
+  emailVerified     Boolean    @default(false)
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  refreshTokens     RefreshToken[]
+  blogs             Blog[]
+  workflows         Workflow[]
+  contentChecks     ContentCheckerProject[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  apiUsageLogs      AIUsageLog[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  token     String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ─────────────────────────────────────────────────────────────
+// BLOGS & GENERATION
+// ─────────────────────────────────────────────────────────────
+
+model Blog {
+  id              String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId          String      @db.Uuid
+  title           String
+  slug            String?     @unique
+  topic           String
+  targetKeywords  String[]
+  status          BlogStatus  @default(DRAFT)
+  content         String?
+  excerpt         String?
+  metaTitle       String?
+  metaDescription String?
+  featuredImageUrl String?
+  wordCount       Int?
+  readingTime     Int?
+  seoScore        Int?
+  qualityScore    Int?
+  aiProbability   Float?
+  publishedAt     DateTime?
+  scheduledAt     DateTime?
+  targetAudience  String?
+  tone            String?
+  language        String      @default("en")
+  category        String?
+  tags            String[]
+  embedding       Unsupported("vector(1536)")?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user            User        @relation(fields: [userId], references: [id])
+  workflow        Workflow?
+  versions        BlogVersion[]
+  publishings     Publishing[]
+  seoAnalysis     SeoAnalysis?
+  analytics       BlogAnalytics[]
+  internalLinks   InternalLink[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([slug])
+  @@map("blogs")
+}
+
+model BlogVersion {
+  id        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId    String   @db.Uuid
+  version   Int
+  content   String
+  title     String
+  createdAt DateTime @default(now())
+
+  blog      Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@index([blogId])
+  @@map("blog_versions")
+}
+
+model InternalLink {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  sourceBlogId    String   @db.Uuid
+  targetBlogId    String   @db.Uuid
+  anchorText      String
+  relevanceScore  Float?
+  createdAt       DateTime @default(now())
+
+  sourceBlog      Blog     @relation(fields: [sourceBlogId], references: [id], onDelete: Cascade)
+
+  @@index([sourceBlogId])
+  @@map("internal_links")
+}
+
+// ─────────────────────────────────────────────────────────────
+// WORKFLOW & JOBS
+// ─────────────────────────────────────────────────────────────
+
+model Workflow {
+  id           String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId       String         @unique @db.Uuid
+  userId       String         @db.Uuid
+  status       WorkflowStatus @default(PENDING)
+  currentStep  String?
+  config       Json?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  failedAt     DateTime?
+  errorMessage String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  blog         Blog           @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id])
+  jobs         WorkflowJob[]
+
+  @@index([blogId])
+  @@index([userId])
+  @@index([status])
+  @@map("workflows")
+}
+
+model WorkflowJob {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workflowId  String    @db.Uuid
+  queueName   String
+  jobId       String?
+  stepName    String
+  status      JobStatus @default(WAITING)
+  priority    Int       @default(0)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  progress    Int       @default(0)
+  input       Json?
+  output      Json?
+  error       String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  failedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workflow    Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([status])
+  @@index([queueName])
+  @@map("workflow_jobs")
+}
+
+// ─────────────────────────────────────────────────────────────
+// SEO
+// ─────────────────────────────────────────────────────────────
+
+model SeoAnalysis {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId           String   @unique @db.Uuid
+  overallScore     Int?
+  readabilityScore Int?
+  keywordScore     Int?
+  structureScore   Int?
+  intentScore      Int?
+  primaryKeyword   String?
+  keywordDensity   Float?
+  wordCount        Int?
+  h1Count          Int?
+  h2Count          Int?
+  h3Count          Int?
+  internalLinks    Int?
+  externalLinks    Int?
+  imageAltCount    Int?
+  hasFaq           Boolean  @default(false)
+  hasSchema        Boolean  @default(false)
+  detectedIntent   ContentIntent?
+  intentMatch      Float?
+  issues           Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  blog             Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@map("seo_analyses")
+}
+
+model Keyword {
+  id            String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  keyword       String   @unique
+  searchVolume  Int?
+  difficulty    Float?
+  cpc           Float?
+  intent        ContentIntent?
+  relatedTerms  String[]
+  embedding     Unsupported("vector(1536)")?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([keyword])
+  @@map("keywords")
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONTENT CHECKER MODULE (Separate)
+// ─────────────────────────────────────────────────────────────
+
+model ContentCheckerProject {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId      String   @db.Uuid
+  name        String?
+  sourceType  String   // paste | file | url
+  sourceUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+  documents   ContentCheckerDocument[]
+
+  @@index([userId])
+  @@map("content_checker_projects")
+}
+
+model ContentCheckerDocument {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  projectId        String   @db.Uuid
+  title            String?
+  content          String
+  contentHash      String
+  wordCount        Int?
+  analysisStatus   String   @default("pending") // pending | processing | completed | failed
+  overallScore     Float?
+  aiProbability    Float?
+  aiConfidence     String?
+  seoScore         Float?
+  qualityScore     Float?
+  readabilityScore Float?
+  factScore        Float?
+  similarityScore  Float?
+  brandVoiceScore  Float?
+  intentMatch      Float?
+  embedding        Unsupported("vector(1536)")?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  project             ContentCheckerProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  aiDetectionResult   AIDetectionResult?
+  qualityResult       ContentQualityResult?
+  seoCheckResult      SeoCheckResult?
+  factCheckResults    FactCheckResult[]
+  citationResults     CitationResult[]
+  similarityResults   SimilarityResult[]
+  brandVoiceResult    BrandVoiceResult?
+  sections            ContentCheckerSection[]
+  issues              ContentCheckerIssue[]
+  suggestions         ContentCheckerSuggestion[]
+  versions            ContentCheckerVersion[]
+
+  @@index([projectId])
+  @@index([contentHash])
+  @@map("content_checker_documents")
+}
+
+model ContentCheckerSection {
+  id             String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId     String  @db.Uuid
+  sectionIndex   Int
+  content        String
+  aiPatternLevel String? // low | medium | high
+  aiScore        Float?
+  startOffset    Int?
+  endOffset      Int?
+
+  document       ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("content_checker_sections")
+}
+
+model AIDetectionResult {
+  id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId        String   @unique @db.Uuid
+  aiProbability     Float
+  humanLikeScore    Float
+  aiPatternScore    Float
+  confidenceLevel   String
+  assessment        String
+  patterns          Json?
+  createdAt         DateTime @default(now())
+
+  document          ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("ai_detection_results")
+}
+
+model ContentQualityResult {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId       String   @unique @db.Uuid
+  overallScore     Float
+  readabilityScore Float?
+  grammarScore     Float?
+  clarityScore     Float?
+  depthScore       Float?
+  engagementScore  Float?
+  originalityScore Float?
+  toneScore        Float?
+  issues           Json?
+  createdAt        DateTime @default(now())
+
+  document         ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("content_quality_results")
+}
+
+model SeoCheckResult {
+  id               String   @id @default(dbgenerated("uuid_generate_v4)"")) @db.Uuid
+  documentId       String   @unique @db.Uuid
+  overallScore     Float
+  readabilityScore Float?
+  keywordScore     Float?
+  structureScore   Float?
+  intentScore      Float?
+  primaryKeyword   String?
+  keywordDensity   Float?
+  wordCount        Int?
+  issues           Json?
+  recommendations  Json?
+  createdAt        DateTime @default(now())
+
+  document         ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("seo_check_results")
+}
+
+model FactCheckResult {
+  id              String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId      String          @db.Uuid
+  claim           String
+  source          String?
+  status          FactCheckStatus
+  confidence      Float?
+  notes           String?
+  verifiedAt      DateTime?
+  createdAt       DateTime        @default(now())
+
+  document        ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("fact_check_results")
+}
+
+model CitationResult {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId      String   @db.Uuid
+  claim           String
+  existingCitation String?
+  hasCitation     Boolean  @default(false)
+  quality         String?
+  addedManually   Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  document        ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("citation_results")
+}
+
+model SimilarityResult {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId      String   @db.Uuid
+  similarBlogId   String?  @db.Uuid
+  similarDocId    String?  @db.Uuid
+  similarityScore Float
+  similarTitle    String?
+  similarUrl      String?
+  createdAt       DateTime @default(now())
+
+  document        ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("similarity_results")
+}
+
+model BrandVoiceResult {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId     String   @unique @db.Uuid
+  overallScore   Float
+  toneMatch      Float?
+  styleMatch     Float?
+  audienceMatch  Float?
+  avoidedWords   String[]
+  foundAvoid     String[]
+  issues         Json?
+  createdAt      DateTime @default(now())
+
+  document       ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("brand_voice_results")
+}
+
+model ContentCheckerIssue {
+  id           String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId   String        @db.Uuid
+  category     IssueCategory
+  type         IssueType
+  title        String
+  description  String
+  startOffset  Int?
+  endOffset    Int?
+  resolved     Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  document     ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([category])
+  @@map("content_checker_issues")
+}
+
+model ContentCheckerSuggestion {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId   String   @db.Uuid
+  issueType    IssueType
+  problem      String
+  reason       String
+  suggestion   String
+  startOffset  Int?
+  endOffset    Int?
+  accepted     Boolean  @default(false)
+  rejected     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  document     ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("content_checker_suggestions")
+}
+
+model ContentCheckerVersion {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId String   @db.Uuid
+  version    Int
+  content    String
+  createdAt  DateTime @default(now())
+
+  document   ContentCheckerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("content_checker_versions")
+}
+
+// ─────────────────────────────────────────────────────────────
+// BRAND VOICE SETTINGS
+// ─────────────────────────────────────────────────────────────
+
+model BrandVoiceSettings {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  brandName       String?
+  tone            String?
+  targetAudience  String?
+  writingStyle    String?
+  wordsToAvoid    String[]
+  preferredWords  String[]
+  sentenceStyle   String?
+  ctaStyle        String?
+  industry        String?
+  examples        String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("brand_voice_settings")
+}
+
+// ─────────────────────────────────────────────────────────────
+// COMPETITORS
+// ─────────────────────────────────────────────────────────────
+
+model Competitor {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  domain      String   @unique
+  name        String?
+  description String?
+  keywords    String[]
+  tracked     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("competitors")
+}
+
+// ─────────────────────────────────────────────────────────────
+// PUBLISHING
+// ─────────────────────────────────────────────────────────────
+
+model Publishing {
+  id              String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId          String           @db.Uuid
+  target          PublishingTarget
+  status          PublishingStatus @default(PENDING)
+  externalId      String?
+  externalUrl     String?
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  failedAt        DateTime?
+  errorMessage    String?
+  attempts        Int              @default(0)
+  config          Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  blog            Blog             @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@index([blogId])
+  @@index([status])
+  @@map("publishings")
+}
+
+// ─────────────────────────────────────────────────────────────
+// MEDIA
+// ─────────────────────────────────────────────────────────────
+
+model Media {
+  id                    String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  filename              String
+  seoFilename           String?
+  mimeType              String
+  size                  Int
+  url                   String
+  downloadedUrl         String?
+  cdnUrl                String?
+  thumbnailUrl          String?
+  width                 Int?
+  height                Int?
+  alt                   String?
+  caption               String?
+  description           String?
+  sourceType            ImageSourceType   @default(USER_UPLOADED)
+  visualType            VisualType        @default(SECTION_IMAGE)
+  provider              String?           // unsplash | pexels | openai | website_media | google
+  author                String?
+  authorUrl             String?
+  licenseType           LicenseType       @default(UNVERIFIED)
+  licenseVerification   LicenseVerificationStatus @default(UNVERIFIED)
+  attributionRequired   Boolean           @default(false)
+  attributionText       String?
+  sourceUrl             String?
+  promptUsed            String?
+  aiModel               String?
+  generationId          String?
+  approvalStatus        ApprovalStatus    @default(APPROVED)
+  qualityScore          Float?
+  relevanceScore        Float?
+  realismScore          Float?
+  costUsd               Float?
+  isHeroFeatured        Boolean           @default(false)
+  blogId                String?           @db.Uuid
+  uploadedById          String?           @db.Uuid
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @default(now()) @updatedAt
+
+  usages                ImageUsage[]
+  qualityChecks         ImageQualityCheck[]
+
+  @@index([blogId])
+  @@index([sourceType])
+  @@index([visualType])
+  @@index([approvalStatus])
+  @@map("media")
+}
+
+// ─────────────────────────────────────────────────────────────
+// ANALYTICS
+// ─────────────────────────────────────────────────────────────
+
+model BlogAnalytics {
+  id         String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId     String         @db.Uuid
+  event      AnalyticsEvent
+  pageViews  Int?
+  uniqueViews Int?
+  clicks     Int?
+  avgTime    Int?
+  bounceRate Float?
+  date       DateTime       @db.Date
+  createdAt  DateTime       @default(now())
+
+  blog       Blog           @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@index([blogId])
+  @@index([date])
+  @@map("blog_analytics")
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI USAGE
+// ─────────────────────────────────────────────────────────────
+
+model AIUsageLog {
+  id           String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId       String?    @db.Uuid
+  provider     AIProvider
+  model        String
+  operation    String
+  promptTokens Int
+  outputTokens Int
+  totalTokens  Int
+  costUsd      Float?
+  latencyMs    Int?
+  success      Boolean
+  error        String?
+  createdAt    DateTime   @default(now())
+
+  user         User?      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([provider])
+  @@index([createdAt])
+  @@map("ai_usage_logs")
+}
+
+// ─────────────────────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId    String   @db.Uuid
+  title     String
+  message   String
+  type      String   // info | success | warning | error
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────────────────────
+// AUDIT LOGS
+// ─────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId     String?  @db.Uuid
+  action     String
+  resource   String
+  resourceId String?
+  oldValues  Json?
+  newValues  Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([resource])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────
+// SMART IMAGE AUTOMATION & PROVENANCE ENUMS & MODELS
+// ─────────────────────────────────────────────────────────────
+
+enum ImageSourceType {
+  AI_GENERATED
+  STOCK_LICENSED
+  USER_UPLOADED
+  WEBSITE_MEDIA
+  EXTERNAL_SOURCE
+}
+
+enum VisualType {
+  FEATURED_IMAGE
+  SECTION_IMAGE
+  PRODUCT_IMAGE
+  REAL_PHOTOGRAPH
+  ILLUSTRATION
+  INFOGRAPHIC
+  DIAGRAM
+  CHART
+  SCREENSHOT
+  TECHNICAL_ILLUSTRATION
+  CONCEPTUAL_IMAGE
+  COMPARISON_GRAPHIC
+  STEP_BY_STEP
+}
+
+enum LicenseType {
+  PUBLIC_DOMAIN_CC0
+  COMMERCIAL_FREE
+  COMMERCIAL_ATTRIBUTION_REQUIRED
+  EDITORIAL_ONLY
+  OWNED
+  UNVERIFIED
+}
+
+enum LicenseVerificationStatus {
+  VERIFIED
+  UNVERIFIED
+  RESTRICTED
+  NEEDS_HUMAN_APPROVAL
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REGENERATED
+}
+
+model MediaSource {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name        String
+  provider    String   // unsplash | pexels | pixabay | website_cms | s3
+  config      Json?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("media_sources")
+}
+
+model ImageSearch {
+  id           String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId       String?     @db.Uuid
+  sectionTitle String?
+  query        String
+  visualType   VisualType  @default(SECTION_IMAGE)
+  provider     String
+  resultsCount Int         @default(0)
+  createdAt    DateTime    @default(now())
+
+  candidates   ImageCandidate[]
+
+  @@index([blogId])
+  @@map("image_searches")
+}
+
+model ImageCandidate {
+  id                   String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  searchId             String                    @db.Uuid
+  provider             String
+  externalId           String?
+  thumbnailUrl         String
+  originalUrl          String
+  author               String?
+  authorUrl            String?
+  licenseType          LicenseType               @default(COMMERCIAL_FREE)
+  licenseVerification  LicenseVerificationStatus @default(VERIFIED)
+  attributionRequired  Boolean                   @default(false)
+  attributionText      String?
+  width                Int?
+  height               Int?
+  relevanceScore       Float?
+  selected             Boolean                   @default(false)
+  createdAt            DateTime                  @default(now())
+
+  search               ImageSearch               @relation(fields: [searchId], references: [id], onDelete: Cascade)
+
+  @@index([searchId])
+  @@map("image_candidates")
+}
+
+model ImageGenerationPrompt {
+  id                String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId            String?     @db.Uuid
+  sectionTitle      String?
+  visualType        VisualType  @default(SECTION_IMAGE)
+  contextSummary    String
+  composition       String?
+  lighting          String?
+  cameraPerspective String?
+  aspectRatio       String      @default("16:9")
+  negativePrompt    String?
+  finalPrompt       String
+  createdAt         DateTime    @default(now())
+
+  generations       ImageGeneration[]
+
+  @@index([blogId])
+  @@map("image_generation_prompts")
+}
+
+model ImageGeneration {
+  id           String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  promptId     String                 @db.Uuid
+  provider     AIProvider             @default(OPENAI)
+  model        String                 @default("dall-e-3")
+  imageUrl     String
+  costUsd      Float?
+  latencyMs    Int?
+  createdAt    DateTime               @default(now())
+
+  prompt       ImageGenerationPrompt  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@index([promptId])
+  @@map("image_generations")
+}
+
+model ImageQualityCheck {
+  id                 String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  mediaId            String   @db.Uuid
+  overallScore       Float
+  relevanceScore     Float
+  realismScore       Float
+  compositionScore   Float
+  resolutionScore    Float
+  textArtifactsScore Float
+  distortionsScore   Float
+  facesScore         Float?
+  handsScore         Float?
+  lightingScore      Float
+  brandCompatibility Float
+  passed             Boolean  @default(true)
+  reasons            String[]
+  checkedAt          DateTime @default(now())
+
+  media              Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([mediaId])
+  @@map("image_quality_checks")
+}
+
+model ImageUsage {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  mediaId     String   @db.Uuid
+  blogId      String   @db.Uuid
+  sectionKey  String?
+  position    Int?
+  usedAt      DateTime @default(now())
+
+  media       Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([mediaId])
+  @@index([blogId])
+  @@map("image_usages")
+}
+
+model ImageLicense {
+  id                    String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  mediaUrl              String
+  licenseType           LicenseType
+  licenseVerification   LicenseVerificationStatus @default(VERIFIED)
+  author                String?
+  authorUrl             String?
+  sourceUrl             String?
+  attributionRequired   Boolean                   @default(false)
+  attributionText       String?
+  verifiedAt            DateTime                  @default(now())
+
+  @@map("image_licenses")
+}
+
+// ─────────────────────────────────────────────────────────────
+// MULTI-WEBSITE & WORKSPACE MANAGEMENT
+// ─────────────────────────────────────────────────────────────
+
+model Workspace {
+  id          String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name        String
+  slug        String     @unique
+  ownerId     String     @db.Uuid
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  websites    Website[]
+
+  @@map("workspaces")
+}
+
+model Website {
+  id                 String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workspaceId        String     @db.Uuid
+  name               String
+  domain             String     @unique
+  logoUrl            String?
+  industry           String?
+  targetAudience     String?
+  primaryCountry     String     @default("US")
+  primaryLanguage    String     @default("en")  // en | hi | gu | es | fr | de
+  timezone           String     @default("UTC")
+  defaultAuthor      String?
+  defaultCategory    String?
+  brandGuidelines    Json?
+  seoSettings        Json?
+  aiSettings         Json?
+  imageSettings      Json?
+  publishingConfig   Json?
+  analyticsConfig    Json?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  workspace          Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("websites")
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONTENT CALENDAR & AI PLANNER
+// ─────────────────────────────────────────────────────────────
+
+enum CalendarItemStatus {
+  IDEA
+  PLANNED
+  IN_PRODUCTION
+  REVIEW
+  SCHEDULED
+  PUBLISHED
+}
+
+model CalendarItem {
+  id           String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId       String?            @db.Uuid
+  websiteId    String?            @db.Uuid
+  title        String
+  targetKeyword String?
+  status       CalendarItemStatus @default(PLANNED)
+  scheduledDate DateTime
+  assignedTo   String?            @db.Uuid
+  notes        String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([websiteId])
+  @@index([scheduledDate])
+  @@index([status])
+  @@map("calendar_items")
+}
+
+model ContentPlan {
+  id             String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  websiteId      String?        @db.Uuid
+  mainTopic      String
+  industry       String?
+  targetAudience String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  pillars        PillarTopic[]
+
+  @@map("content_plans")
+}
+
+model PillarTopic {
+  id           String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  planId       String         @db.Uuid
+  title        String
+  description  String?
+  targetKeyword String?
+  createdAt    DateTime       @default(now())
+
+  plan         ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  clusters     ClusterTopic[]
+
+  @@index([planId])
+  @@map("pillar_topics")
+}
+
+model ClusterTopic {
+  id           String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  pillarId     String         @db.Uuid
+  title        String
+  targetKeyword String?
+  searchVolume Int?
+  difficulty   Int?
+  intent       String         @default("Informational")
+  blogId       String?        @db.Uuid
+  createdAt    DateTime       @default(now())
+
+  pillar       PillarTopic    @relation(fields: [pillarId], references: [id], onDelete: Cascade)
+
+  @@index([pillarId])
+  @@map("cluster_topics")
+}
+
+model KeywordCluster {
+  id           String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  clusterName  String
+  primaryKeyword String
+  keywords     String[]
+  searchVolume Int?
+  avgDifficulty Int?
+  intent       String    @default("Informational")
+  createdAt    DateTime  @default(now())
+
+  @@map("keyword_clusters")
+}
+
+// ─────────────────────────────────────────────────────────────
+// SEO MAINTENANCE, REFRESH & INTERNAL LINKS
+// ─────────────────────────────────────────────────────────────
+
+model CannibalizationAlert {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  targetKeyword   String
+  competingBlogIds String[]
+  sharedIntent    String
+  suggestedAction String   // MERGE | REWRITE | CANONICAL | DIFFERENTIATE
+  resolved        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([targetKeyword])
+  @@map("cannibalization_alerts")
+}
+
+model InternalLinkSuggestion {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  sourceBlogId   String   @db.Uuid
+  targetBlogId   String   @db.Uuid
+  anchorText     String
+  targetUrl      String
+  relevanceScore Float
+  accepted       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([sourceBlogId])
+  @@map("internal_link_suggestions")
+}
+
+model BrokenLinkItem {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId         String   @db.Uuid
+  url            String
+  statusCode     Int
+  linkType       String   // internal | external | image
+  suggestedUrl   String?
+  fixed          Boolean  @default(false)
+  checkedAt      DateTime @default(now())
+
+  @@index([blogId])
+  @@index([statusCode])
+  @@map("broken_link_items")
+}
+
+model ContentRefreshAlert {
+  id                 String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId             String   @db.Uuid
+  publishedAgeMonths Int
+  trafficDropPct     Float
+  rankingDrop        Int
+  recommendations    Json?
+  status             String   @default("PENDING") // PENDING | APPROVED | REFRESHED
+  createdAt          DateTime @default(now())
+
+  @@index([blogId])
+  @@map("content_refresh_alerts")
+}
+
+model BlogVersion {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId     String   @db.Uuid
+  version    Int
+  title      String
+  content    String
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([blogId])
+  @@map("blog_versions")
+}
+
+// ─────────────────────────────────────────────────────────────
+// REPURPOSING, LEAD CTAS & A/B TESTING
+// ─────────────────────────────────────────────────────────────
+
+enum RepurposePlatform {
+  LINKEDIN
+  TWITTER_X
+  INSTAGRAM
+  NEWSLETTER
+  VIDEO_SCRIPT
+  CAROUSEL
+}
+
+model RepurposedContent {
+  id         String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId     String            @db.Uuid
+  platform   RepurposePlatform
+  content    String
+  metadata   Json?
+  status     String            @default("DRAFT") // DRAFT | APPROVED | SCHEDULED | PUBLISHED
+  createdAt  DateTime          @default(now())
+
+  @@index([blogId])
+  @@index([platform])
+  @@map("repurposed_contents")
+}
+
+model BlogCta {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  title       String
+  headline    String
+  description String?
+  buttonText  String
+  targetUrl   String
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  leads       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("blog_ctas")
+}
+
+model AbTest {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId      String   @db.Uuid
+  testType    String   // TITLE | CTA | FEATURED_IMAGE
+  active      Boolean  @default(true)
+  winnerId    String?
+  createdAt   DateTime @default(now())
+
+  variants    AbTestVariant[]
+
+  @@index([blogId])
+  @@map("ab_tests")
+}
+
+model AbTestVariant {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  testId      String   @db.Uuid
+  variantKey  String   // A | B
+  value       String   // variant title, CTA text, or image URL
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  conversions Int      @default(0)
+
+  test        AbTest   @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
+  @@map("ab_test_variants")
+}
+
+// ─────────────────────────────────────────────────────────────
+// COLLABORATION, PROMPTS, WEBHOOKS & API KEYS
+// ─────────────────────────────────────────────────────────────
+
+model BlogComment {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId      String   @db.Uuid
+  userId      String   @db.Uuid
+  text        String
+  startOffset Int?
+  endOffset   Int?
+  selectedText String?
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([blogId])
+  @@map("blog_comments")
+}
+
+model PromptTemplate {
+  id          String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug        String          @unique // research | seo | outline | writing | fact_check | image | repurpose
+  name        String
+  description String?
+  createdAt   DateTime        @default(now())
+
+  versions    PromptVersion[]
+
+  @@map("prompt_templates")
+}
+
+model PromptVersion {
+  id         String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  templateId String         @db.Uuid
+  version    Int
+  promptText String
+  active     Boolean        @default(false)
+  changelog  String?
+  createdAt  DateTime       @default(now())
+
+  template   PromptTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId])
+  @@map("prompt_versions")
+}
+
+model ModelRouteRule {
+  id          String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  taskType    String     @unique // simple_task | complex_research | content_writing | embeddings | image_generation
+  provider    AIProvider @default(OPENAI)
+  modelName   String
+  maxTokens   Int        @default(4000)
+  temperature Float      @default(0.7)
+  active      Boolean    @default(true)
+
+  @@map("model_route_rules")
+}
+
+model WebhookSubscription {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  targetUrl  String
+  events     String[] // blog.created | blog.published | content.checked | image.generated
+  secret     String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@map("webhook_subscriptions")
+}
+
+model ApiKey {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name        String
+  keyPrefix   String    // e.g. blogai_live_abc
+  keyHash     String    @unique
+  rateLimit   Int       @default(100) // requests per minute
+  lastUsedAt  DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@map("api_keys")
+}
+
+// ─────────────────────────────────────────────────────────────
+// NATURAL HUMAN CONTENT ENGINE — RAG, KNOWLEDGE & CITATIONS
+// ─────────────────────────────────────────────────────────────
+
+model KnowledgeDocument {
+  id          String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  websiteId   String?          @db.Uuid
+  title       String
+  fileType    String           // pdf | docx | txt | url
+  fileUrl     String?
+  sourceUrl   String?
+  sizeBytes   Int?
+  chunkCount  Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  chunks      KnowledgeChunk[]
+
+  @@index([websiteId])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id          String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId  String            @db.Uuid
+  chunkIndex  Int
+  content     String
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+
+  document    KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("knowledge_chunks")
+}
+
+model CompanyProfile {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  websiteId      String   @unique @db.Uuid
+  companyName    String
+  products       Json?    // list of products with features & pricing
+  services       Json?    // list of services offered
+  industries     String[]
+  locations      String[]
+  usps           String[]
+  pricingModel   String?
+  customerPersonas Json?
+  faqs           Json?
+  competitors    String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("company_profiles")
+}
+
+model ExperienceBlock {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  websiteId   String?  @db.Uuid
+  title       String
+  author      String
+  topic       String
+  experienceText String
+  verified    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([websiteId])
+  @@index([topic])
+  @@map("experience_blocks")
+}
+
+model SourceReliabilityScore {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  domain      String   @unique
+  category    String   // official_docs | gov | academic | industry_org | established_pub | company_blog | general | unknown
+  reliabilityScore Int  // 0 - 100
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("source_reliability_scores")
+}
+
+model ClaimCitation {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId         String   @db.Uuid
+  claimText      String
+  sourceUrl      String
+  sourceTitle    String?
+  sourceReliability Int  @default(80)
+  confidence     String   @default("HIGH") // HIGH | MEDIUM | UNSUPPORTED | CONFLICTING
+  verifiedDate   DateTime @default(now())
+  conflictNotes  String?
+
+  @@index([blogId])
+  @@map("claim_citations")
+}
+
+model ContentDepthAudit {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId           String   @unique @db.Uuid
+  topicCoveragePct Float
+  searchIntentPct  Float
+  entityCoveragePct Float
+  questionCoveragePct Float
+  originalInsightPct Float
+  informationGainScore Float
+  auditedAt        DateTime @default(now())
+
+  @@map("content_depth_audits")
+}
+
+model ContentBrief {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  topic            String
+  targetKeyword    String
+  searchIntent     String
+  targetAudience   String
+  outlineStructure Json
+  faqs             Json?
+  targetEntities   String[]
+  suggestedVisuals Json?
+  competitorGaps   String[]
+  createdAt        DateTime @default(now())
+
+  @@map("content_briefs")
+}
+
+model StructuredDiagram {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  blogId      String?  @db.Uuid
+  diagramType String   // ARCHITECTURE | WORKFLOW | TIMELINE | DECISION_TREE
+  title       String
+  mermaidCode String
+  svgMarkup   String?
+  createdAt   DateTime @default(now())
+
+  @@index([blogId])
+  @@map("structured_diagrams")
+}
+
