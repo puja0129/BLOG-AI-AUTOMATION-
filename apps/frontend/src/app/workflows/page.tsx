@@ -108,78 +108,64 @@ export default function WorkflowsPage() {
           <span className="badge badge-sage">BullMQ Active</span>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {stages.map((stage, index) => (
-            <div
-              key={stage.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 16,
-                padding: '12px 16px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--color-border)',
-                background: stage.enabled ? 'var(--surface-card)' : 'var(--surface-app)',
-                opacity: stage.enabled ? 1 : 0.6,
-                transition: 'all 0.2s ease',
-                flexWrap: 'wrap',
-              }}
-            >
-              {/* Step number badge */}
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  background: stage.enabled ? 'var(--color-sage-primary)' : 'var(--color-border)',
-                  color: stage.enabled ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                  fontSize: 12,
-                  flexShrink: 0,
-                }}
-              >
-                {index + 1}
+            <div key={stage.id} style={{ display: 'flex', alignItems: 'stretch' }}>
+              {/* Connector column */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingRight: 'var(--space-4)', width: 48, flexShrink: 0 }}>
+                <div
+                  className={`pipeline-stage-number ${stage.enabled ? 'active' : 'idle'}`}
+                  style={{ marginTop: 16 }}
+                >
+                  {index + 1}
+                </div>
+                {index < stages.length - 1 && (
+                  <div style={{ width: 1, flex: 1, background: stage.enabled ? 'var(--color-border)' : 'var(--color-border-soft)', minHeight: 12, margin: '4px 0' }} />
+                )}
               </div>
 
-              {/* Title & Desc */}
-              <div style={{ flex: '1 1 240px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-text-primary)' }}>
-                    {stage.name}
-                  </span>
-                  <span className="badge badge-cream" style={{ fontSize: 10 }}>
-                    {stage.agent}
-                  </span>
-                  {stage.required && (
-                    <span style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>[Required]</span>
+              {/* Card */}
+              <div
+                className={`pipeline-stage-card ${!stage.enabled ? 'disabled' : ''}`}
+                style={{ flex: 1, marginBottom: index < stages.length - 1 ? 'var(--space-2)' : 0 }}
+              >
+                {/* Title & Description */}
+                <div style={{ flex: '1 1 240px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 3 }}>
+                    <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-text-primary)' }}>
+                      {stage.name}
+                    </span>
+                    <span className="badge badge-cream" style={{ fontSize: 10 }}>
+                      {stage.agent}
+                    </span>
+                    {stage.required && (
+                      <span style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>[Required]</span>
+                    )}
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                    {stage.description}
+                  </p>
+                </div>
+
+                {/* Timeout & Toggle */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, marginLeft: 'auto' }}>
+                  {stage.timeoutSec > 0 && (
+                    <span style={{ fontSize: 11, color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                      ⏱ {stage.timeoutSec}s
+                    </span>
+                  )}
+                  {!stage.required ? (
+                    <button
+                      onClick={() => toggleStage(stage.id)}
+                      className={`btn btn-sm ${stage.enabled ? 'btn-secondary' : 'btn-ghost'}`}
+                      style={{ fontSize: 11, padding: '3px 10px', whiteSpace: 'nowrap' }}
+                    >
+                      {stage.enabled ? 'Enabled' : 'Disabled'}
+                    </button>
+                  ) : (
+                    <span className="badge badge-success" style={{ fontSize: 10 }}>Core</span>
                   )}
                 </div>
-                <p style={{ margin: '2px 0 0 0', fontSize: 12, color: 'var(--color-text-secondary)' }}>
-                  {stage.description}
-                </p>
-              </div>
-
-              {/* Timeout & Toggle */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0, marginLeft: 'auto' }}>
-                {stage.timeoutSec > 0 && (
-                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
-                    ⏱ {stage.timeoutSec}s limit
-                  </span>
-                )}
-                {!stage.required ? (
-                  <button
-                    onClick={() => toggleStage(stage.id)}
-                    className={`btn btn-sm ${stage.enabled ? 'btn-secondary' : 'btn-ghost'}`}
-                    style={{ fontSize: 11, padding: '3px 10px' }}
-                  >
-                    {stage.enabled ? 'Enabled' : 'Disabled'}
-                  </button>
-                ) : (
-                  <span className="badge badge-success" style={{ fontSize: 11 }}>Core</span>
-                )}
               </div>
             </div>
           ))}

@@ -27,10 +27,10 @@ const mockRecentBlogs = [
 ];
 
 const mockActivity = [
-  { type: 'published', label: '"10 Ways to Improve..." published to WordPress', time: '2h ago',  icon: '✓' },
-  { type: 'generated', label: 'AI generated "Understanding E-E-A-T"',          time: '5h ago',  icon: '✦' },
-  { type: 'checked',   label: 'Content check completed for "Link Building..."', time: '1d ago',  icon: '◆' },
-  { type: 'scheduled', label: '"Complete Guide to Technical SEO" scheduled',    time: '2d ago',  icon: '⏱' },
+  { type: 'published', label: '"10 Ways to Improve..." published to WordPress', time: '2h ago',  color: 'var(--color-success)' },
+  { type: 'generated', label: 'AI generated "Understanding E-E-A-T"',          time: '5h ago',  color: 'var(--color-sage-primary)' },
+  { type: 'checked',   label: 'Content check completed for "Link Building..."', time: '1d ago',  color: 'var(--color-info)' },
+  { type: 'scheduled', label: '"Complete Guide to Technical SEO" scheduled',    time: '2d ago',  color: 'var(--color-text-muted)' },
 ];
 
 // ── Greeting ──────────────────────────────────────────────────────────────────
@@ -48,12 +48,13 @@ function WelcomeGreeting({ user }: { user: any }) {
           fontWeight: 700,
           color: 'var(--color-text-primary)',
           letterSpacing: '-0.02em',
+          lineHeight: 1.2,
         }}
       >
-        {greeting}, {firstName} 👋
+        {greeting}, {firstName}
       </h1>
-      <p style={{ color: 'var(--color-text-secondary)', marginTop: 6, marginBottom: 0, fontSize: 'var(--text-sm)' }}>
-        Your content workspace is ready. Let&apos;s create something great today.
+      <p style={{ color: 'var(--color-text-secondary)', marginTop: 8, marginBottom: 0, fontSize: 'var(--text-sm)', lineHeight: 1.6 }}>
+        Your content workspace is ready. Here&apos;s an overview of your editorial pipeline.
       </p>
     </div>
   );
@@ -239,22 +240,22 @@ export default function DashboardPage() {
                 ✦ Generate New Blog
               </Link>
               <Link href="/media" className="btn btn-secondary" style={{ justifyContent: 'center' }}>
-                🖼 Smart Image Studio
+                Smart Image Studio
               </Link>
               <Link href="/brief" className="btn btn-secondary" style={{ justifyContent: 'center' }}>
-                📋 Content Briefs
+                Content Briefs
               </Link>
               <Link href="/knowledge" className="btn btn-secondary" style={{ justifyContent: 'center' }}>
-                📚 Knowledge Vault & RAG
+                Knowledge Vault & RAG
               </Link>
               <Link href="/calendar" className="btn btn-ghost" style={{ justifyContent: 'center' }}>
-                📅 Content Calendar
+                Content Calendar
               </Link>
               <Link href="/schemas" className="btn btn-ghost" style={{ justifyContent: 'center' }}>
-                ⚙ Schema & CTR Studio
+                Schema & CTR Studio
               </Link>
               <Link href="/planner" className="btn btn-ghost" style={{ justifyContent: 'center' }}>
-                🗺 AI Content Planner
+                AI Content Planner
               </Link>
             </div>
           </div>
@@ -282,20 +283,14 @@ export default function DashboardPage() {
                   >
                     <div
                       style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 'var(--radius-sm)',
-                        background: 'var(--surface-panel)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: 11,
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: item.color,
                         flexShrink: 0,
-                        color: 'var(--color-sage-primary)',
+                        marginTop: 6,
                       }}
-                    >
-                      {item.icon}
-                    </div>
+                    />
                     <div style={{ flex: 1, overflow: 'hidden' }}>
                       <p
                         style={{

@@ -984,11 +984,16 @@ export default function BlogEditorPage() {
       title="Natural Human Content Editor"
       actions={
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          {lastSaved && (
-            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-              Auto-saved {lastSaved}
+          {saving ? (
+            <span className="save-status">
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-text-muted)', display: 'inline-block', animation: 'pulse 1s ease-in-out infinite' }} />
+              Saving…
             </span>
-          )}
+          ) : lastSaved ? (
+            <span className="save-status saved">
+              ✓ Saved at {lastSaved}
+            </span>
+          ) : null}
           <button
             type="button"
             className="btn btn-secondary btn-sm"

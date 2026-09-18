@@ -75,7 +75,7 @@ export default function PlannerPage() {
       actions={
         <div style={{ display: 'flex', gap: 8 }}>
           <Link href="/calendar" className="btn btn-secondary btn-sm">
-            📅 View Calendar
+            View Calendar
           </Link>
           <button className="btn btn-primary btn-sm" onClick={handleGeneratePlan}>
             ✦ Generate Topic Plan

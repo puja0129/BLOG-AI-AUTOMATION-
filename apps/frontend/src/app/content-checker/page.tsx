@@ -212,10 +212,10 @@ export default function ContentCheckerPage() {
           </div>
         </div>
       ) : (
-        /* ── Results Phase ───────────────────────────────────────────── */
-        <div className="dashboard-split" style={{ alignItems: 'start' }}>
+        /* ── Results Phase ───────────────────────────────────────── */
+        <div style={{ display: 'flex', gap: 'var(--space-6)', alignItems: 'start', flexWrap: 'wrap' }}>
           {/* Left: Results Tabs */}
-          <div>
+          <div style={{ flex: '1 1 500px', minWidth: 0 }}>
             {/* Overall Score Banner */}
             <div className="card" style={{ marginBottom: 'var(--space-5)', borderRadius: 'var(--radius-xl)' }}>
               <div className="card-body">
@@ -465,7 +465,7 @@ export default function ContentCheckerPage() {
           </div>
 
           {/* Right: Score Panel */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', flex: '0 0 280px', minWidth: 260 }}>
             {/* Score Rings */}
             <div className="card">
               <div className="card-header">

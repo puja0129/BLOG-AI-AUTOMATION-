@@ -44,10 +44,10 @@ export default function PublishingPage() {
       actions={
         <div style={{ display: 'flex', gap: 8 }}>
           <Link href="/settings" className="btn btn-secondary btn-sm">
-            ⚙ Configure Channels
+            Configure Channels
           </Link>
           <button className="btn btn-primary btn-sm" onClick={() => handleManualSync('all')}>
-            {syncing === 'all' ? 'Syncing...' : '↻ Sync All Channels'}
+            {syncing === 'all' ? 'Syncing...' : 'Sync All Channels'}
           </button>
         </div>
       }

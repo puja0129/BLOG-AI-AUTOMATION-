@@ -29,7 +29,9 @@ export default function NewBlogPage() {
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.topic.trim()) return;
     setStep('generating');
+    setActiveStep(0);
 
     // Simulate pipeline steps
     for (let i = 0; i <= WORKFLOW_STEPS.length; i++) {
@@ -38,6 +40,11 @@ export default function NewBlogPage() {
     }
     await new Promise((r) => setTimeout(r, 500));
     router.push('/editor');
+  };
+
+  const handleCancel = () => {
+    setStep('form');
+    setActiveStep(0);
   };
 
   return (
@@ -162,17 +169,17 @@ export default function NewBlogPage() {
             <div className="card-body" style={{ padding: 'var(--space-10)' }}>
               <div style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
                 <div style={{
-                  width: 60, height: 60, borderRadius: '50%',
-                  background: 'var(--surface-panel)', margin: '0 auto var(--space-4)',
+                  width: 56, height: 56, borderRadius: '50%',
+                  background: 'var(--color-sage-soft)',
+                  margin: '0 auto var(--space-4)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 24, animation: 'spin 2s linear infinite',
                 }}>
-                  ✦
+                  <div className="spinner" style={{ width: 24, height: 24, borderWidth: 3 }} />
                 </div>
                 <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'var(--text-2xl)', marginBottom: 8 }}>
                   Generating your blog
                 </h2>
-                <p style={{ color: 'var(--color-text-muted)', marginBottom: 0 }}>
+                <p style={{ color: 'var(--color-text-muted)', marginBottom: 0, fontSize: 'var(--text-sm)' }}>
                   {activeStep < WORKFLOW_STEPS.length
                     ? WORKFLOW_STEPS[activeStep]?.desc
                     : 'Finalizing your blog post...'}
@@ -182,34 +189,29 @@ export default function NewBlogPage() {
               {/* Steps */}
               <div style={{ maxWidth: 400, margin: '0 auto' }}>
                 {WORKFLOW_STEPS.map((step, i) => (
-                  <div key={step.key} style={{
-                    display: 'flex', alignItems: 'center', gap: 'var(--space-3)',
-                    padding: 'var(--space-3) var(--space-4)',
-                    borderRadius: 'var(--radius-md)',
-                    background: i === activeStep ? 'var(--surface-panel)' : 'transparent',
-                    marginBottom: 'var(--space-2)',
-                    transition: 'background var(--transition-base)',
-                  }}>
-                    <div style={{
-                      width: 28, height: 28, borderRadius: '50%',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 12, fontWeight: 600, flexShrink: 0,
-                      background: i < activeStep ? 'var(--color-success)' :
-                                  i === activeStep ? 'var(--color-sage-primary)' : 'var(--color-cream-warm)',
-                      color: i < activeStep || i === activeStep ? 'white' : 'var(--color-text-muted)',
-                    }}>
+                  <div
+                    key={step.key}
+                    className={`step-item ${i === activeStep ? 'active-step' : ''}`}
+                  >
+                    <div
+                      className={`step-dot ${
+                        i < activeStep ? 'done' :
+                        i === activeStep ? 'current' : 'pending'
+                      }`}
+                    >
                       {i < activeStep ? '✓' : i + 1}
                     </div>
-                    <div>
+                    <div style={{ flex: 1 }}>
                       <div style={{
-                        fontSize: 'var(--text-sm)', fontWeight: i === activeStep ? 600 : 400,
+                        fontSize: 'var(--text-sm)',
+                        fontWeight: i === activeStep ? 600 : 400,
                         color: i < activeStep ? 'var(--color-success)' :
                                i === activeStep ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
                       }}>
                         {step.label}
                       </div>
                       {i === activeStep && (
-                        <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>{step.desc}</div>
+                        <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 2 }}>{step.desc}</div>
                       )}
                     </div>
                     {i === activeStep && (
@@ -226,14 +228,26 @@ export default function NewBlogPage() {
                 <div className="progress-bar">
                   <div
                     className="progress-bar-fill"
-                    style={{ width: `${(activeStep / WORKFLOW_STEPS.length) * 100}%` }}
+                    style={{ width: `${(activeStep / WORKFLOW_STEPS.length) * 100}%`, transition: 'width 0.6s ease' }}
                   />
                 </div>
                 <div style={{
-                  textAlign: 'center', marginTop: 'var(--space-2)',
+                  display: 'flex', justifyContent: 'space-between',
+                  marginTop: 'var(--space-2)',
                   fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)',
                 }}>
-                  Step {Math.min(activeStep + 1, WORKFLOW_STEPS.length)} of {WORKFLOW_STEPS.length}
+                  <span>Step {Math.min(activeStep + 1, WORKFLOW_STEPS.length)} of {WORKFLOW_STEPS.length}</span>
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    style={{
+                      background: 'none', border: 'none', cursor: 'pointer',
+                      color: 'var(--color-text-muted)', fontSize: 11,
+                      textDecoration: 'underline', padding: 0,
+                    }}
+                  >
+                    Cancel generation
+                  </button>
                 </div>
               </div>
             </div>

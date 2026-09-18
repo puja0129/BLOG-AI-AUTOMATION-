@@ -115,7 +115,7 @@ export default function SettingsPage() {
                 <div>
                   <label className="label">Tone of Voice</label>
                   <select
-                    className="select"
+                    className="input select"
                     value={brandVoice.tone}
                     onChange={(e) => setBrandVoice({ ...brandVoice, tone: e.target.value })}
                   >
@@ -129,7 +129,7 @@ export default function SettingsPage() {
                 <div>
                   <label className="label">Target Reading Level</label>
                   <select
-                    className="select"
+                    className="input select"
                     value={brandVoice.readingLevel}
                     onChange={(e) => setBrandVoice({ ...brandVoice, readingLevel: e.target.value })}
                   >
@@ -144,7 +144,7 @@ export default function SettingsPage() {
               <div>
                 <label className="label">Target Audience Definition</label>
                 <textarea
-                  className="textarea"
+                  className="input textarea"
                   rows={3}
                   value={brandVoice.targetAudience}
                   onChange={(e) => setBrandVoice({ ...brandVoice, targetAudience: e.target.value })}
@@ -154,7 +154,7 @@ export default function SettingsPage() {
               <div>
                 <label className="label">Author Persona & Narrative Voice</label>
                 <textarea
-                  className="textarea"
+                  className="input textarea"
                   rows={3}
                   value={brandVoice.persona}
                   onChange={(e) => setBrandVoice({ ...brandVoice, persona: e.target.value })}
@@ -176,7 +176,7 @@ export default function SettingsPage() {
               <div>
                 <label className="label">Editorial Rule Checklist</label>
                 <textarea
-                  className="textarea"
+                  className="input textarea"
                   rows={3}
                   value={brandVoice.keyGuidelines}
                   onChange={(e) => setBrandVoice({ ...brandVoice, keyGuidelines: e.target.value })}
@@ -237,7 +237,7 @@ export default function SettingsPage() {
                 <div>
                   <label className="label">Primary AI Provider</label>
                   <select
-                    className="select"
+                    className="input select"
                     value={aiConfig.defaultProvider}
                     onChange={(e) => setAiConfig({ ...aiConfig, defaultProvider: e.target.value })}
                   >
@@ -249,7 +249,7 @@ export default function SettingsPage() {
                 <div>
                   <label className="label">Default Model</label>
                   <select
-                    className="select"
+                    className="input select"
                     value={aiConfig.defaultModel}
                     onChange={(e) => setAiConfig({ ...aiConfig, defaultModel: e.target.value })}
                   >

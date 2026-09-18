@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -42,11 +43,28 @@ const tooltipStyle = {
 };
 
 export default function AnalyticsPage() {
+  const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
+
   return (
-    <DashboardLayout title="Analytics">
+    <DashboardLayout
+      title="Analytics"
+      actions={
+        <div className="tabs" style={{ margin: 0 }}>
+          {(['7d', '30d', '90d'] as const).map((p) => (
+            <button
+              key={p}
+              className={`tab ${period === p ? 'active' : ''}`}
+              onClick={() => setPeriod(p)}
+            >
+              {p === '7d' ? 'Last 7 days' : p === '30d' ? 'Last 30 days' : 'Last 90 days'}
+            </button>
+          ))}
+        </div>
+      }
+    >
       <div className="page-header">
-        <h1 className="page-title">Analytics</h1>
-        <p className="page-subtitle">Track performance metrics across your content library.</p>
+        <h1 className="page-title">Analytics & Performance</h1>
+        <p className="page-subtitle">Track content volume, SEO scores, and AI pipeline quality across your editorial library.</p>
       </div>
 
       {/* Top Stats */}

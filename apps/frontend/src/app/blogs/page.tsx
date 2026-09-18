@@ -27,12 +27,19 @@ const filterOptions = [
 export default function BlogsPage() {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'seo' | 'quality'>('date');
 
-  const filtered = mockBlogs.filter((b) => {
-    if (filter !== 'all' && b.status !== filter) return false;
-    if (search && !b.title.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
+  const filtered = mockBlogs
+    .filter((b) => {
+      if (filter !== 'all' && b.status !== filter) return false;
+      if (search && !b.title.toLowerCase().includes(search.toLowerCase())) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'seo') return (b.seoScore ?? 0) - (a.seoScore ?? 0);
+      if (sortBy === 'quality') return (b.qualityScore ?? 0) - (a.qualityScore ?? 0);
+      return b.id.localeCompare(a.id); // date desc by id proxy
+    });
 
   const publishedCount = mockBlogs.filter((b) => b.status === 'PUBLISHED').length;
 
@@ -81,6 +88,21 @@ export default function BlogsPage() {
               {label}
             </button>
           ))}
+        </div>
+
+        {/* Sort control */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>Sort by:</span>
+          <select
+            className="input select"
+            style={{ width: 'auto', minHeight: 36, padding: '4px 32px 4px 10px', fontSize: 12 }}
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+          >
+            <option value="date">Date</option>
+            <option value="seo">SEO Score</option>
+            <option value="quality">Quality</option>
+          </select>
         </div>
       </div>
 
@@ -165,11 +187,16 @@ export default function BlogsPage() {
                   </div>
                 </td>
                 <td>
-                  <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                    <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">
-                      Edit
-                    </Link>
-                    <button className="btn btn-ghost btn-sm">Check</button>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                    <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">Edit</Link>
+                    <button
+                      className="more-btn"
+                      title="More actions"
+                      aria-label="More actions for this blog"
+                      style={{ fontSize: 20 }}
+                    >
+                      ···
+                    </button>
                   </div>
                 </td>
               </tr>

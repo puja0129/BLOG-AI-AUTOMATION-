@@ -179,7 +179,7 @@ ${b.outline.map(o => `### [${o.level}] ${o.section}\n- **Core Angle:** ${o.coreA
             className="btn btn-secondary btn-sm"
             onClick={() => setShowExportModal(true)}
           >
-            📋 Export Brief
+            Export Brief
           </button>
           <a
             href="/editor"
