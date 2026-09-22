@@ -125,15 +125,26 @@ export default function AnalyticsPage() {
           <div className="card-header">
             <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600 }}>Content Categories</span>
           </div>
-          <div className="card-body" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-6)' }}>
-            <PieChart width={160} height={160}>
-              <Pie data={categoryData} cx={80} cy={80} innerRadius={40} outerRadius={70} dataKey="value">
-                {categoryData.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-            <div style={{ flex: 1 }}>
+          <div
+            className="card-body"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 'var(--space-6)',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+              <PieChart width={160} height={160}>
+                <Pie data={categoryData} cx={80} cy={80} innerRadius={40} outerRadius={70} dataKey="value">
+                  {categoryData.map((entry, i) => (
+                    <Cell key={i} fill={entry.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </div>
+            <div style={{ flex: '1 1 200px', minWidth: 180 }}>
               {categoryData.map((cat) => (
                 <div key={cat.name} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',

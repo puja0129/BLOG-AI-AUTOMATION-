@@ -28,7 +28,13 @@ export default function SystemHealthPage() {
     <DashboardLayout
       title="System Health"
       actions={
-        <button className="btn btn-secondary btn-sm" onClick={handleRefresh} disabled={refreshing}>
+        <button
+          className="btn btn-primary btn-sm"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
+          {refreshing && <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />}
           {refreshing ? 'Probing Services...' : '↻ Probe All Services'}
         </button>
       }
@@ -50,9 +56,12 @@ export default function SystemHealthPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 'var(--space-4)',
+          padding: 'var(--space-5) var(--space-6)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <div
             style={{
               width: 42,
@@ -65,6 +74,7 @@ export default function SystemHealthPage() {
               justifyContent: 'center',
               fontSize: 20,
               fontWeight: 700,
+              flexShrink: 0,
             }}
           >
             ✓
@@ -84,14 +94,21 @@ export default function SystemHealthPage() {
       </div>
 
       {/* Services Grid */}
-      <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
+      <div className="grid-2" style={{ gap: 'var(--space-4)', alignItems: 'stretch' }}>
         {systems.map((sys) => (
           <div
             key={sys.name}
             className="card"
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: 'var(--space-4) var(--space-5)',
+              height: '100%',
+              gap: 'var(--space-3)',
+            }}
           >
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <span
                   style={{
@@ -100,18 +117,19 @@ export default function SystemHealthPage() {
                     borderRadius: '50%',
                     background: 'var(--color-success)',
                     display: 'inline-block',
+                    flexShrink: 0,
                   }}
                 />
-                <h4 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{sys.name}</h4>
+                <h4 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)' }}>{sys.name}</h4>
               </div>
-              <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{sys.detail}</span>
+              <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', display: 'block', lineHeight: 1.4 }}>{sys.detail}</span>
             </div>
 
-            <div style={{ textAlign: 'right' }}>
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
               <span className="badge badge-success" style={{ fontSize: 11 }}>
                 {sys.status}
               </span>
-              <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 4, whiteSpace: 'nowrap' }}>
                 {sys.latency !== '—' ? `${sys.latency} · ` : ''}{sys.uptime}
               </div>
             </div>

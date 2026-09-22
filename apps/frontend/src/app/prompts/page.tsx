@@ -133,7 +133,7 @@ export default function PromptManagerPage() {
         </p>
       </div>
 
-      <div className="dashboard-split" style={{ alignItems: 'start' }}>
+      <div className="master-detail-split" style={{ alignItems: 'start' }}>
         {/* Left: Prompt Templates List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px 0' }}>
@@ -150,6 +150,7 @@ export default function PromptManagerPage() {
               }}
               style={{
                 cursor: 'pointer',
+                padding: 'var(--space-4) var(--space-5)',
                 border: selectedPrompt.id === p.id ? '2px solid var(--color-sage-primary)' : '1px solid var(--color-border)',
                 background: selectedPrompt.id === p.id ? 'var(--color-cream-warm)' : 'var(--surface-card)',
                 transition: 'all 0.2s ease',
@@ -168,52 +169,54 @@ export default function PromptManagerPage() {
 
         {/* Right: Version Viewer & Rollback */}
         <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 10 }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
-                {selectedPrompt.name}
-              </h2>
-              <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
-                Viewing Version {activeVersionData.version} · Edited {activeVersionData.date} by {activeVersionData.author}
-              </span>
+          <div className="card-body">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 12 }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
+                  {selectedPrompt.name}
+                </h2>
+                <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+                  Viewing Version {activeVersionData.version} · Edited {activeVersionData.date} by {activeVersionData.author}
+                </span>
+              </div>
+
+              {activeVersionData.version !== selectedPrompt.currentVersion && (
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => handleRollback(activeVersionData.version)}
+                >
+                  ⟲ Rollback to V{activeVersionData.version}
+                </button>
+              )}
             </div>
 
-            {activeVersionData.version !== selectedPrompt.currentVersion && (
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => handleRollback(activeVersionData.version)}
-              >
-                ⟲ Rollback to V{activeVersionData.version}
-              </button>
-            )}
-          </div>
+            {/* Version Selector Tabs */}
+            <div className="tabs" style={{ margin: '0 0 var(--space-4) 0', flexWrap: 'wrap', gap: 6 }}>
+              {selectedPrompt.versions.map((v) => (
+                <button
+                  key={v.version}
+                  className={`tab ${selectedVersion === v.version ? 'active' : ''}`}
+                  onClick={() => setSelectedVersion(v.version)}
+                >
+                  Version {v.version} {v.active ? '(Active)' : ''}
+                </button>
+              ))}
+            </div>
 
-          {/* Version Selector Tabs */}
-          <div className="tabs" style={{ margin: '0 0 var(--space-4) 0' }}>
-            {selectedPrompt.versions.map((v) => (
-              <button
-                key={v.version}
-                className={`tab ${selectedVersion === v.version ? 'active' : ''}`}
-                onClick={() => setSelectedVersion(v.version)}
-              >
-                Version {v.version} {v.active ? '(Active)' : ''}
-              </button>
-            ))}
-          </div>
+            <div style={{ background: 'var(--color-warning-bg)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', marginBottom: 14, fontSize: 12 }}>
+              <strong>Changelog:</strong> {activeVersionData.changelog}
+            </div>
 
-          <div style={{ background: 'var(--color-warning-bg)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', marginBottom: 12, fontSize: 12 }}>
-            <strong>Changelog:</strong> {activeVersionData.changelog}
-          </div>
-
-          <div>
-            <label className="label">Prompt Instructions</label>
-            <textarea
-              className="textarea"
-              rows={12}
-              style={{ fontFamily: 'monospace', fontSize: 13, lineHeight: 1.6 }}
-              value={activeVersionData.text}
-              readOnly
-            />
+            <div>
+              <label className="label">Prompt Instructions</label>
+              <textarea
+                className="textarea"
+                rows={14}
+                style={{ fontFamily: 'monospace', fontSize: 13, lineHeight: 1.6, width: '100%' }}
+                value={activeVersionData.text}
+                readOnly
+              />
+            </div>
           </div>
         </div>
       </div>

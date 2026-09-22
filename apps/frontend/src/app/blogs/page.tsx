@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/ui/Badge';
@@ -28,6 +28,20 @@ export default function BlogsPage() {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'seo' | 'quality'>('date');
+  const [actionMenuOpenId, setActionMenuOpenId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  useEffect(() => {
+    if (!actionMenuOpenId) return;
+    const close = () => setActionMenuOpenId(null);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [actionMenuOpenId]);
 
   const filtered = mockBlogs
     .filter((b) => {
@@ -78,7 +92,7 @@ export default function BlogsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="tabs" style={{ margin: 0, flex: 1 }}>
+        <div className="tabs" style={{ margin: 0, flex: 1, overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
           {filterOptions.map(({ val, label }) => (
             <button
               key={val}
@@ -189,14 +203,60 @@ export default function BlogsPage() {
                 <td>
                   <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
                     <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">Edit</Link>
-                    <button
-                      className="more-btn"
-                      title="More actions"
-                      aria-label="More actions for this blog"
-                      style={{ fontSize: 20 }}
-                    >
-                      ···
-                    </button>
+                    <div className="action-dropdown-wrap" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        className="more-btn"
+                        title="More actions"
+                        aria-label="More actions for this blog"
+                        style={{ fontSize: 20 }}
+                        onClick={() => setActionMenuOpenId(actionMenuOpenId === blog.id ? null : blog.id)}
+                      >
+                        ···
+                      </button>
+                      {actionMenuOpenId === blog.id && (
+                        <div className="action-dropdown-menu">
+                          <Link href={`/editor?id=${blog.id}`} className="action-dropdown-item">
+                            <span>✏</span> Edit Article
+                          </Link>
+                          <Link href={`/content-checker?id=${blog.id}`} className="action-dropdown-item">
+                            <span>✓</span> Quality Audit
+                          </Link>
+                          <button
+                            type="button"
+                            className="action-dropdown-item"
+                            onClick={() => {
+                              if (typeof window !== 'undefined') {
+                                navigator.clipboard?.writeText(window.location.origin + `/editor?id=${blog.id}`);
+                              }
+                              setActionMenuOpenId(null);
+                              showToast('Blog link copied to clipboard');
+                            }}
+                          >
+                            <span>🔗</span> Copy Link
+                          </button>
+                          <button
+                            type="button"
+                            className="action-dropdown-item"
+                            onClick={() => {
+                              setActionMenuOpenId(null);
+                              showToast(`Duplicated "${blog.title.slice(0, 22)}..."`);
+                            }}
+                          >
+                            <span>⧉</span> Duplicate
+                          </button>
+                          <button
+                            type="button"
+                            className="action-dropdown-item danger"
+                            onClick={() => {
+                              setActionMenuOpenId(null);
+                              showToast(`"${blog.title.slice(0, 20)}..." moved to trash`);
+                            }}
+                          >
+                            <span>🗑</span> Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -312,13 +372,41 @@ export default function BlogsPage() {
                   <Link href={`/editor?id=${blog.id}`} className="btn btn-ghost btn-sm">
                     Edit
                   </Link>
-                  <button className="btn btn-ghost btn-sm">Check</button>
+                  <Link href={`/content-checker?id=${blog.id}`} className="btn btn-ghost btn-sm">
+                    Check
+                  </Link>
                 </div>
               </div>
             </div>
           ))
         )}
       </div>
+
+      {/* Floating Feedback Toast */}
+      {toastMsg && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 'var(--space-6)',
+            right: 'var(--space-6)',
+            background: 'var(--surface-card)',
+            border: '1px solid var(--color-border-strong)',
+            color: 'var(--color-text-primary)',
+            padding: '10px 18px',
+            borderRadius: 'var(--radius-md)',
+            boxShadow: 'var(--shadow-lg)',
+            fontSize: 'var(--text-sm)',
+            fontWeight: 500,
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <span>✓</span>
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

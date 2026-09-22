@@ -181,7 +181,7 @@ export default function DashboardPage() {
                     <tr key={blog.id} style={{ cursor: 'pointer' }}>
                       <td>
                         <Link
-                          href={`/blogs/${blog.id}`}
+                          href={`/editor?id=${blog.id}`}
                           style={{
                             color: 'var(--color-text-primary)',
                             fontWeight: 500,

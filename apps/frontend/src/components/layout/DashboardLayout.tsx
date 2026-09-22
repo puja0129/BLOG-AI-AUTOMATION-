@@ -139,6 +139,24 @@ const Icons: Record<string, React.FC<{ size?: number }>> = {
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
     </svg>
   ),
+  sun: ({ size = 16 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/>
+      <line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/>
+      <line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+  ),
+  moon: ({ size = 16 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  ),
 };
 
 // ── Navigation Items ──────────────────────────────────────────────────────────
@@ -227,6 +245,13 @@ function Sidebar({
 }) {
   const [selectedSite, setSelectedSite] = useState('Acme Tech Global (US)');
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('blogai_active_brand');
+      if (saved) setSelectedSite(saved);
+    }
+  }, []);
+
   return (
     <>
       {/* Backdrop overlay */}
@@ -290,7 +315,12 @@ function Sidebar({
                 fontFamily: 'var(--font-ui)',
               }}
               value={selectedSite}
-              onChange={(e) => setSelectedSite(e.target.value)}
+              onChange={(e) => {
+                setSelectedSite(e.target.value);
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('blogai_active_brand', e.target.value);
+                }
+              }}
               aria-label="Switch active brand"
             >
               <option value="Acme Tech Global (US)">Acme Tech Global (US)</option>
@@ -330,50 +360,61 @@ function Sidebar({
         </nav>
 
         {/* User Footer */}
-        {user && (
-          <div
-            style={{
-              padding: 'var(--space-3) var(--space-4)',
-              borderTop: '1px solid var(--color-border-soft)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-3)',
-              background: 'var(--surface-sidebar)',
-              flexShrink: 0,
-            }}
-          >
-            <div className="avatar" style={{ width: 32, height: 32, fontSize: 12, border: 'none', flexShrink: 0 }}>
-              {user.firstName?.[0]}
-              {user.lastName?.[0]}
-            </div>
-            <div style={{ flex: 1, overflow: 'hidden' }}>
-              <div
-                style={{
-                  fontSize: 'var(--text-sm)',
-                  fontWeight: 600,
-                  color: 'var(--color-text-primary)',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {user.firstName} {user.lastName}
+        <div
+          style={{
+            padding: 'var(--space-3) var(--space-4)',
+            borderTop: '1px solid var(--color-border-soft)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+            background: 'var(--surface-sidebar)',
+            flexShrink: 0,
+            minHeight: 56,
+          }}
+        >
+          {user ? (
+            <>
+              <div className="avatar" style={{ width: 32, height: 32, fontSize: 12, border: 'none', flexShrink: 0 }}>
+                {user.firstName?.[0] || 'U'}
+                {user.lastName?.[0] || ''}
               </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: 'var(--color-text-muted)',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  textTransform: 'capitalize',
-                }}
-              >
-                {user.role?.toLowerCase()}
+              <div style={{ flex: 1, overflow: 'hidden' }}>
+                <div
+                  style={{
+                    fontSize: 'var(--text-sm)',
+                    fontWeight: 600,
+                    color: 'var(--color-text-primary)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {user.firstName} {user.lastName}
+                </div>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: 'var(--color-text-muted)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  {user.role?.toLowerCase() || 'Team Member'}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', opacity: 0.6 }}>
+              <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-border-soft)' }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ width: '65%', height: 11, background: 'var(--color-border-soft)', borderRadius: 4, marginBottom: 4 }} />
+                <div style={{ width: '40%', height: 9, background: 'var(--color-border-soft)', borderRadius: 4 }} />
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
     </>
   );
@@ -394,23 +435,39 @@ function Topbar({
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const u = localStorage.getItem('blogai_user');
     if (u) setUser(JSON.parse(u));
+    // Read the theme already set by the anti-flash script
+    const current = (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'light';
+    setTheme(current);
   }, []);
 
-  // Close dropdown on outside click
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('blogai_theme', next);
+  };
+
+  // Close user dropdown on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
     };
-    if (dropdownOpen) document.addEventListener('mousedown', handleClick);
+    if (dropdownOpen || notifOpen) document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
-  }, [dropdownOpen]);
+  }, [dropdownOpen, notifOpen]);
 
   const handleLogout = () => {
     document.cookie = 'blogai_token=; max-age=0; path=/';
@@ -450,16 +507,48 @@ function Topbar({
       <div className="topbar-actions">
         {actions}
 
-        {/* Notification Bell */}
+        {/* Theme Toggle */}
         <button
-          id="notification-btn"
-          className="notification-btn"
-          title="Notifications"
-          aria-label="View notifications"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          id="theme-toggle-btn"
+          className="notification-btn theme-toggle-btn"
+          onClick={toggleTheme}
+          title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          aria-pressed={theme === 'dark'}
         >
-          <Icons.bell size={17} />
+          {theme === 'light' ? <Icons.moon size={17} /> : <Icons.sun size={17} />}
         </button>
+
+        {/* Notification Bell */}
+        <div className="user-menu-wrap" ref={notifRef}>
+          <button
+            id="notification-btn"
+            className="notification-btn"
+            title="Notifications"
+            aria-label="View notifications"
+            aria-haspopup="true"
+            aria-expanded={notifOpen}
+            onClick={() => setNotifOpen((o) => !o)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icons.bell size={17} />
+          </button>
+
+          {notifOpen && (
+            <div className="notification-dropdown" role="dialog" aria-label="Notifications">
+              <div className="notification-dropdown-header">
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                  Notifications
+                </span>
+                <span className="badge badge-cream" style={{ fontSize: 'var(--text-xs)' }}>0 new</span>
+              </div>
+              <div className="notification-empty">
+                <div style={{ fontSize: 32, marginBottom: 'var(--space-2)', opacity: 0.3 }}>🔔</div>
+                You&apos;re all caught up
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* User Avatar + Dropdown */}
         <div className="user-menu-wrap" ref={dropdownRef}>

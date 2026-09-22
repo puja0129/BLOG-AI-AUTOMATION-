@@ -152,58 +152,60 @@ export default function ContentRefreshPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           {mockRefreshArticles.map((art) => (
             <div key={art.id} className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                <div>
-                  <span className="badge badge-warning" style={{ fontSize: 10, marginBottom: 4, display: 'inline-block' }}>
-                    Published {art.publishedAgeMonths} Months Ago
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                  <div>
+                    <span className="badge badge-warning" style={{ fontSize: 10, marginBottom: 4, display: 'inline-block' }}>
+                      Published {art.publishedAgeMonths} Months Ago
+                    </span>
+                    <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{art.title}</h3>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 16, textAlign: 'right' }}>
+                    <div>
+                      <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Traffic Decay</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }}>
+                        ↓ {art.trafficDropPct}%
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Position Drop</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }}>
+                        ↓ {art.rankingDrop} pos (Now #{art.currentRanking})
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AI Recommendations */}
+                <div style={{ background: 'var(--surface-app)', padding: 'var(--space-4)', borderRadius: 'var(--radius-sm)', marginBottom: 14 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: 'var(--color-text-primary)' }}>
+                    ✦ AI Recommended Actions:
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+                    {art.recommendations.map((rec, idx) => (
+                      <li key={idx}>{rec}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+                    A new version draft (V2) will be created. Original content remains preserved.
                   </span>
-                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{art.title}</h3>
-                </div>
-
-                <div style={{ display: 'flex', gap: 16, textAlign: 'right' }}>
-                  <div>
-                    <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Traffic Decay</div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }}>
-                      ↓ {art.trafficDropPct}%
-                    </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Link href="/editor" className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>
+                      Review in Editor
+                    </Link>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      style={{ fontSize: 11 }}
+                      onClick={() => handleTriggerRefresh(art.id)}
+                      disabled={refreshingId === art.id}
+                    >
+                      {refreshingId === art.id ? 'Refreshing Content...' : '✦ Generate AI Refresh Update'}
+                    </button>
                   </div>
-                  <div>
-                    <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Position Drop</div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-error)' }}>
-                      ↓ {art.rankingDrop} pos (Now #{art.currentRanking})
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* AI Recommendations */}
-              <div style={{ background: 'var(--surface-app)', padding: 'var(--space-4)', borderRadius: 'var(--radius-sm)', marginBottom: 14 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: 'var(--color-text-primary)' }}>
-                  ✦ AI Recommended Actions:
-                </div>
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
-                  {art.recommendations.map((rec, idx) => (
-                    <li key={idx}>{rec}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
-                  A new version draft (V2) will be created. Original content remains preserved.
-                </span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Link href="/editor" className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>
-                    Review in Editor
-                  </Link>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    style={{ fontSize: 11 }}
-                    onClick={() => handleTriggerRefresh(art.id)}
-                    disabled={refreshingId === art.id}
-                  >
-                    {refreshingId === art.id ? 'Refreshing Content...' : '✦ Generate AI Refresh Update'}
-                  </button>
                 </div>
               </div>
             </div>
@@ -216,34 +218,36 @@ export default function ContentRefreshPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           {mockCannibalization.map((canni, i) => (
             <div key={i} className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <div>
-                  <span className="badge badge-error" style={{ fontSize: 10 }}>Search Intent Conflict</span>
-                  <h3 style={{ margin: '4px 0 0 0', fontSize: 16, fontWeight: 600 }}>
-                    Target Keyword: &ldquo;{canni.keyword}&rdquo;
-                  </h3>
-                </div>
-                <span className="badge badge-cream">Suggested: {canni.suggestedAction}</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Competing Articles:</div>
-                {canni.competingArticles.map((art) => (
-                  <div key={art.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, background: 'var(--surface-app)', padding: '6px 10px', borderRadius: 4 }}>
-                    <span style={{ color: 'var(--color-text-muted)' }}>📄</span>
-                    <span style={{ fontWeight: 500 }}>{art.title}</span>
-                    <code style={{ fontSize: 11, marginLeft: 'auto' }}>{art.url}</code>
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <div>
+                    <span className="badge badge-error" style={{ fontSize: 10 }}>Search Intent Conflict</span>
+                    <h3 style={{ margin: '4px 0 0 0', fontSize: 16, fontWeight: 600 }}>
+                      Target Keyword: &ldquo;{canni.keyword}&rdquo;
+                    </h3>
                   </div>
-                ))}
-              </div>
+                  <span className="badge badge-cream">Suggested: {canni.suggestedAction}</span>
+                </div>
 
-              <div style={{ fontSize: 12, color: 'var(--color-text-primary)', background: 'var(--color-warning-bg)', padding: '8px 12px', borderRadius: 6, marginBottom: 12 }}>
-                <strong>Strategic Advice:</strong> {canni.reasoning}
-              </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }}>Competing Articles:</div>
+                  {canni.competingArticles.map((art) => (
+                    <div key={art.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, background: 'var(--surface-app)', padding: '8px 12px', borderRadius: 'var(--radius-sm)' }}>
+                      <span style={{ color: 'var(--color-text-muted)' }}>📄</span>
+                      <span style={{ fontWeight: 500 }}>{art.title}</span>
+                      <code style={{ fontSize: 11, marginLeft: 'auto' }}>{art.url}</code>
+                    </div>
+                  ))}
+                </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                <button className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>Add Canonical Tag</button>
-                <button className="btn btn-primary btn-sm" style={{ fontSize: 11 }}>Execute Merge Workflow</button>
+                <div style={{ fontSize: 12, color: 'var(--color-text-primary)', background: 'var(--color-warning-bg)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', marginBottom: 14 }}>
+                  <strong>Strategic Advice:</strong> {canni.reasoning}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                  <button className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>Add Canonical Tag</button>
+                  <button className="btn btn-primary btn-sm" style={{ fontSize: 11 }}>Execute Merge Workflow</button>
+                </div>
               </div>
             </div>
           ))}

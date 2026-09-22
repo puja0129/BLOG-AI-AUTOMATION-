@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 
 const QUEUE_NAMES = [
@@ -25,18 +25,18 @@ export default function QueuesPage() {
   const [stats, setStats] = useState(generateMockStats());
   const [refreshing, setRefreshing] = useState(false);
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setStats(generateMockStats());
       setRefreshing(false);
     }, 600);
-  };
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(refresh, 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [refresh]);
 
   const totalActive = stats.reduce((s, q) => s + q.active, 0);
   const totalWaiting = stats.reduce((s, q) => s + q.waiting, 0);
@@ -58,7 +58,7 @@ export default function QueuesPage() {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid-4" style={{ marginBottom: 'var(--space-6)' }}>
+      <div className="grid-stats" style={{ marginBottom: 'var(--space-6)' }}>
         <div className="stat-card">
           <div className="stat-value" style={{ color: 'var(--color-success)' }}>{totalActive}</div>
           <div className="stat-label">Active Jobs</div>
@@ -79,8 +79,8 @@ export default function QueuesPage() {
         </div>
       </div>
 
-      {/* Queue Table */}
-      <div className="table-wrapper">
+      {/* Desktop Table */}
+      <div className="table-wrapper queue-table-desktop">
         <table className="table">
           <thead>
             <tr>
@@ -127,6 +127,34 @@ export default function QueuesPage() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Cards */}
+      <div className="queue-cards">
+        {stats.map((q) => (
+          <div key={q.name} className="queue-card-item">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)' }}>
+              <span className="queue-card-name">{q.name}</span>
+              <span className={`badge ${q.active > 0 ? 'badge-success' : q.waiting > 0 ? 'badge-info' : 'badge-cream'}`}>
+                {q.active > 0 ? 'Processing' : q.waiting > 0 ? 'Queued' : 'Idle'}
+              </span>
+            </div>
+            <div className="queue-card-stats">
+              <div className="queue-card-stat">
+                <div className="queue-card-stat-value" style={{ color: q.active > 0 ? 'var(--color-success)' : undefined }}>{q.active}</div>
+                <div className="queue-card-stat-label">Active</div>
+              </div>
+              <div className="queue-card-stat">
+                <div className="queue-card-stat-value">{q.waiting}</div>
+                <div className="queue-card-stat-label">Waiting</div>
+              </div>
+              <div className="queue-card-stat">
+                <div className="queue-card-stat-value" style={{ color: q.failed > 0 ? 'var(--color-error)' : undefined }}>{q.failed}</div>
+                <div className="queue-card-stat-label">Failed</div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
       <div style={{

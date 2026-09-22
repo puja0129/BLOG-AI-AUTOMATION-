@@ -126,6 +126,7 @@ function ToolbarBtn({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
+        flexShrink: 0,
       }}
     >
       {children}
@@ -140,7 +141,10 @@ function EditorToolbar({ editor, onOpenRewriter }: { editor: any; onOpenRewriter
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 4, padding: '8px 14px',
-      borderBottom: '1px solid var(--color-border-soft)', flexWrap: 'wrap',
+      borderBottom: '1px solid var(--color-border-soft)',
+      overflowX: 'auto',
+      WebkitOverflowScrolling: 'touch',
+      whiteSpace: 'nowrap',
       background: 'var(--surface-card-alt)',
     }}>
       <ToolbarBtn title="Bold" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
@@ -153,7 +157,7 @@ function EditorToolbar({ editor, onOpenRewriter }: { editor: any; onOpenRewriter
         <u>U</u>
       </ToolbarBtn>
 
-      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px' }} />
+      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px', flexShrink: 0 }} />
 
       <ToolbarBtn title="H2 Heading" active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
         H2
@@ -162,7 +166,7 @@ function EditorToolbar({ editor, onOpenRewriter }: { editor: any; onOpenRewriter
         H3
       </ToolbarBtn>
 
-      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px' }} />
+      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px', flexShrink: 0 }} />
 
       <ToolbarBtn title="Bullet list" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>
         ≡
@@ -174,12 +178,12 @@ function EditorToolbar({ editor, onOpenRewriter }: { editor: any; onOpenRewriter
         &ldquo;
       </ToolbarBtn>
 
-      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px' }} />
+      <div style={{ width: 1, height: 20, background: 'var(--color-border-soft)', margin: '0 4px', flexShrink: 0 }} />
 
       <ToolbarBtn title="Undo" onClick={() => editor.chain().focus().undo().run()}>↩</ToolbarBtn>
       <ToolbarBtn title="Redo" onClick={() => editor.chain().focus().redo().run()}>↪</ToolbarBtn>
 
-      <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+      <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexShrink: 0 }}>
         <button
           type="button"
           onClick={onOpenRewriter}
@@ -195,6 +199,7 @@ function EditorToolbar({ editor, onOpenRewriter }: { editor: any; onOpenRewriter
             gap: 5,
             padding: '4px 10px',
             borderRadius: 'var(--radius-sm)',
+            flexShrink: 0,
           }}
         >
           <span>✂</span>

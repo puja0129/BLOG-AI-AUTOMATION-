@@ -84,7 +84,7 @@ export default function WebsitesPage() {
         </p>
       </div>
 
-      <div className="dashboard-split" style={{ alignItems: 'start' }}>
+      <div className="master-detail-split" style={{ alignItems: 'start' }}>
         {/* Left: Websites List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px 0' }}>
@@ -98,12 +98,13 @@ export default function WebsitesPage() {
               onClick={() => setSelectedSite(site)}
               style={{
                 cursor: 'pointer',
+                padding: 'var(--space-4) var(--space-5)',
                 border: selectedSite.id === site.id ? '2px solid var(--color-sage-primary)' : '1px solid var(--color-border)',
                 background: selectedSite.id === site.id ? 'var(--color-cream-warm)' : 'var(--surface-card)',
                 transition: 'all 0.2s ease',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
                 <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--color-text-primary)' }}>
                   {site.name}
                 </h4>
@@ -112,11 +113,11 @@ export default function WebsitesPage() {
                 </span>
               </div>
 
-              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 6 }}>
+              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>
                 <code>{site.domain}</code>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--color-text-muted)', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--color-text-muted)', borderTop: '1px solid var(--color-border-soft)', paddingTop: 8 }}>
                 <span>📍 {site.geoContext}</span>
                 <span>🌐 {site.language}</span>
                 <span>{site.articlesCount} articles</span>
@@ -127,75 +128,77 @@ export default function WebsitesPage() {
 
         {/* Right: Selected Site Detailed Configuration (Req 67, 81, 82) */}
         <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 10 }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
-                {selectedSite.name} — Settings
-              </h2>
-              <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
-                Dedicated content rules and regional localization
-              </span>
-            </div>
-            {saved && <span style={{ color: 'var(--color-success)', fontSize: 12 }}>✓ Saved</span>}
-          </div>
-
-          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
+          <div className="card-body">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', borderBottom: '1px solid var(--color-border-soft)', paddingBottom: 12 }}>
               <div>
-                <label className="label">Brand / Website Name</label>
-                <input className="input" defaultValue={selectedSite.name} />
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 18, margin: 0 }}>
+                  {selectedSite.name} — Settings
+                </h2>
+                <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+                  Dedicated content rules and regional localization
+                </span>
               </div>
-              <div>
-                <label className="label">Canonical Domain</label>
-                <input className="input" defaultValue={selectedSite.domain} />
-              </div>
+              {saved && <span style={{ color: 'var(--color-success)', fontSize: 12 }}>✓ Saved</span>}
             </div>
 
-            <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
+            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
+                <div>
+                  <label className="label">Brand / Website Name</label>
+                  <input className="input" defaultValue={selectedSite.name} />
+                </div>
+                <div>
+                  <label className="label">Canonical Domain</label>
+                  <input className="input" defaultValue={selectedSite.domain} />
+                </div>
+              </div>
+
+              <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
+                <div>
+                  <label className="label">Primary Language (Req 81)</label>
+                  <select className="select" defaultValue={selectedSite.language.split(' ')[0]}>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi (हिंदी)</option>
+                    <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                    <option value="Spanish">Spanish (Español)</option>
+                    <option value="French">French (Français)</option>
+                    <option value="German">German (Deutsch)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label">GEO / Local Targeting (Req 82)</label>
+                  <input className="input" defaultValue={selectedSite.geoContext} placeholder="e.g. Ahmedabad, Gujarat" />
+                </div>
+              </div>
+
               <div>
-                <label className="label">Primary Language (Req 81)</label>
-                <select className="select" defaultValue={selectedSite.language.split(' ')[0]}>
-                  <option value="English">English</option>
-                  <option value="Hindi">Hindi (हिंदी)</option>
-                  <option value="Gujarati">Gujarati (ગુજરાતી)</option>
-                  <option value="Spanish">Spanish (Español)</option>
-                  <option value="French">French (Français)</option>
-                  <option value="German">German (Deutsch)</option>
+                <label className="label">Niche & Industry</label>
+                <input className="input" defaultValue={selectedSite.industry} />
+              </div>
+
+              <div>
+                <label className="label">Dedicated Brand Tone of Voice</label>
+                <select className="select" defaultValue={selectedSite.brandVoiceTone}>
+                  <option value="Authoritative & Inspiring">Authoritative & Inspiring</option>
+                  <option value="Calm & Thoughtful (Sage)">Calm & Thoughtful (Sage)</option>
+                  <option value="Technical & Analytical">Technical & Analytical</option>
+                  <option value="Conversational & Engaging">Conversational & Engaging</option>
                 </select>
               </div>
-              <div>
-                <label className="label">GEO / Local Targeting (Req 82)</label>
-                <input className="input" defaultValue={selectedSite.geoContext} placeholder="e.g. Ahmedabad, Gujarat" />
+
+              <div style={{ borderTop: '1px solid var(--color-border-soft)', paddingTop: 14 }}>
+                <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>CMS Publishing Target</h4>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <span className="badge badge-sage">WordPress REST API Active</span>
+                  <span className="badge badge-cream">Auto-Release Armed</span>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label className="label">Niche & Industry</label>
-              <input className="input" defaultValue={selectedSite.industry} />
-            </div>
-
-            <div>
-              <label className="label">Dedicated Brand Tone of Voice</label>
-              <select className="select" defaultValue={selectedSite.brandVoiceTone}>
-                <option value="Authoritative & Inspiring">Authoritative & Inspiring</option>
-                <option value="Calm & Thoughtful (Sage)">Calm & Thoughtful (Sage)</option>
-                <option value="Technical & Analytical">Technical & Analytical</option>
-                <option value="Conversational & Engaging">Conversational & Engaging</option>
-              </select>
-            </div>
-
-            <div style={{ borderTop: '1px solid var(--color-border-soft)', paddingTop: 12 }}>
-              <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>CMS Publishing Target</h4>
-              <div style={{ display: 'flex', gap: 12 }}>
-                <span className="badge badge-sage">WordPress REST API Active</span>
-                <span className="badge badge-cream">Auto-Release Armed</span>
-              </div>
-            </div>
-
-            <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start', marginTop: 8 }}>
-              Save Website Preferences
-            </button>
-          </form>
+              <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start', marginTop: 8 }}>
+                Save Website Preferences
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </DashboardLayout>

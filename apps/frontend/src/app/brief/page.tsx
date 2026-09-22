@@ -275,7 +275,7 @@ ${b.outline.map(o => `### [${o.level}] ${o.section}\n- **Core Angle:** ${o.coreA
       </div>
 
       {/* Main Brief View Layout */}
-      <div className="dashboard-split" style={{ alignItems: 'start' }}>
+      <div className="master-detail-split" style={{ alignItems: 'start' }}>
         {/* Briefs List Sidebar */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
